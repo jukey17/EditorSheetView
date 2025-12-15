@@ -1,0 +1,10 @@
+{
+  "name": "com.jukey17games.utilities.editor-sheet-view",
+  "displayName": "Editor SheetView",
+  "author": {
+    "name": "jukey17 Games",
+    "url": "https://github.com/jukey17"
+  },
+  "version": "0.0.1",
+  "description": "Provide an Editor extension that allows you to handle UnityEditor.IMGUI.Controls.TreeView like a Sheet interface."
+}

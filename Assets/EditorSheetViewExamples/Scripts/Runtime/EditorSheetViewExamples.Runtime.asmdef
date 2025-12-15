@@ -1,0 +1,16 @@
+{
+    "name": "EditorSheetViewExamples.Runtime",
+    "rootNamespace": "EditorSheetViewExamples.Runtime",
+    "references": [
+        "GUID:7e4d77df428d491bb24c11898b96bbf8"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

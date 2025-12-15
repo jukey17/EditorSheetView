@@ -1,0 +1,87 @@
+﻿using System.IO;
+using EditorSheetViewExamples.Runtime;
+using Jukey17Games.Utilities.EditorSheetView.Editor;
+using UnityEditor;
+using UnityEngine;
+
+namespace EditorSheetViewExamples.Editor
+{
+    public sealed class ExampleEditorWindow : EditorWindow, IRowDataFactory<ExampleData>
+    {
+        private const string PathPrefsKey = nameof(ExampleEditorWindow) + nameof(PathPrefsKey);
+
+        private string _path;
+        private DefaultSheetView<ExampleData> _sheetView;
+
+        [MenuItem("Window/EditorSheetViewExamples/Example Editor Window")]
+        private static void Open()
+        {
+            GetWindow<ExampleEditorWindow>("Example Editor Window");
+        }
+
+
+        public ExampleData CreateDefault()
+        {
+            return new ExampleData(
+                _sheetView.TreeView.Rows.Length,
+                "",
+                default,
+                0.0f,
+                new Vector4(0, 0, 0, 1));
+        }
+
+        private void Save()
+        {
+            var dataList = new ExampleDataList(_sheetView.TreeView.Rows);
+            var json = dataList.ToJson();
+            File.WriteAllText(_path, json);
+            AssetDatabase.Refresh();
+        }
+
+        private void Load()
+        {
+            var json = File.ReadAllText(_path);
+            var dataList = ExampleDataList.FromJson(json);
+            _sheetView.TreeView.ClearRows(false);
+            _sheetView.TreeView.AddRangeRows(dataList.Rows);
+            AssetDatabase.Refresh();
+        }
+
+        private void OnEnable()
+        {
+            _sheetView ??= new DefaultSheetView<ExampleData>(this);
+            _sheetView.LoadState();
+            _path = EditorPrefs.GetString(PathPrefsKey, "Assets/UseFieldsExampleData.json");
+            Load();
+        }
+
+        private void OnDisable()
+        {
+            Save();
+            EditorPrefs.SetString(PathPrefsKey, _path);
+            _sheetView?.SaveState();
+        }
+
+        private void OnGUI()
+        {
+            using (new EditorGUILayout.VerticalScope("box"))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    _path = EditorGUILayout.TextField("Path", _path);
+                    if (GUILayout.Button("Save", GUILayout.Width(100)))
+                    {
+                        Save();
+                    }
+
+                    if (GUILayout.Button("Load", GUILayout.Width(100)))
+                    {
+                        Load();
+                    }
+                }
+
+                _sheetView?.Draw();
+            }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "name": "EditorSheetViewExamples.Editor",
+    "rootNamespace": "EditorSheetViewExamples.Editor",
+    "references": [
+        "GUID:7e4d77df428d491bb24c11898b96bbf8",
+        "GUID:34ac348e800e44e8b0689443299045ab",
+        "GUID:25c799a0c95346a58a13555ca4811c4d"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
