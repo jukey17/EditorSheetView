@@ -9,9 +9,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public TreeViewState<int> TreeViewState { get; private set; }
         public MultiColumnHeaderState ColumnHeaderState { get; private set; }
 
-        private readonly ISheetViewColumnFactory _columnFactory;
+        private readonly ISheetColumnFactory _columnFactory;
 
-        public SheetViewState(ISheetViewColumnFactory columnFactory)
+        public SheetViewState(ISheetColumnFactory columnFactory)
         {
             _columnFactory = columnFactory;
             Load();

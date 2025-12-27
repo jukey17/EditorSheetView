@@ -1,6 +1,6 @@
 ﻿namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public interface IRowDataFactory<out TRowData>
+    public interface ISheetRowDataFactory<out TRowData>
     {
         public TRowData CreateDefault();
     }

@@ -1,6 +1,6 @@
 ﻿namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public interface ISheetViewRemoveHandler
+    public interface ISheetRemoveRowHandler
     {
         public void OnRemove(object rowData);
     }

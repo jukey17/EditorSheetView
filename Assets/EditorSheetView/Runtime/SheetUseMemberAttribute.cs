@@ -5,7 +5,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Runtime
 {
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     [Conditional("UNITY_EDITOR")]
-    public sealed class SheetViewUseMemberAttribute : Attribute
+    public sealed class SheetUseMemberAttribute : Attribute
     {
     }
 }

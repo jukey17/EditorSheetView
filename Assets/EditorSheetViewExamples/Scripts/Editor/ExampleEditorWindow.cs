@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace EditorSheetViewExamples.Editor
 {
-    public sealed class ExampleEditorWindow : EditorWindow, IRowDataFactory<ExampleData>
+    public sealed class ExampleEditorWindow : EditorWindow, ISheetRowDataFactory<ExampleData>
     {
         private const string PathPrefsKey = nameof(ExampleEditorWindow) + nameof(PathPrefsKey);
 
@@ -22,12 +22,20 @@ namespace EditorSheetViewExamples.Editor
 
         public ExampleData CreateDefault()
         {
+            var curve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(1, 1))
+            {
+                preWrapMode = WrapMode.Default,
+                postWrapMode = WrapMode.Default
+            };
             return new ExampleData(
                 _sheetView.TreeView.Rows.Length,
                 "",
+                false,
                 default,
                 0.0f,
-                new Vector4(0, 0, 0, 1));
+                new Vector4(0, 0, 0, 1),
+                new Gradient(),
+                curve);
         }
 
         private void Save()

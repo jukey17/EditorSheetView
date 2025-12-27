@@ -11,10 +11,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public TRowData[] Rows => _rowList.ToArray();
 
         private readonly List<TRowData> _rowList = new();
-        private readonly ISheetViewColumn[] _columns;
+        private readonly ISheetColumn[] _columns;
 
         public SheetTreeView(TreeViewState<int> treeViewState, MultiColumnHeaderState multiColumnHeaderState,
-            ISheetViewColumnFactory columnFactory)
+            ISheetColumnFactory columnFactory)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
@@ -85,7 +85,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     var rect = args.GetCellRect(i);
                     var columnIndex = args.GetColumn(i);
                     var column = _columns[columnIndex];
-                    column.Draw(rect, item.Data);
+                    column.DrawCell(rect, item.Data);
                 }
             }
             else

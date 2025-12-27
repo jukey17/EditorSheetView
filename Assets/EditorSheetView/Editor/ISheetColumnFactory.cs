@@ -2,9 +2,9 @@
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public interface ISheetViewColumnFactory
+    public interface ISheetColumnFactory
     {
-        public ISheetViewColumn[] CreateTreeViewColumns<TRowData>();
+        public ISheetColumn[] CreateTreeViewColumns<TRowData>();
         public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>();
     }
 }

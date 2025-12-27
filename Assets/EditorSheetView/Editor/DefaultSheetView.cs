@@ -2,21 +2,21 @@
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public sealed class DefaultSheetView<TRowData> : ISheetViewRemoveHandler
+    public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler
     {
         private const float ButtonWidth = 100.0f;
 
         public SheetTreeView<TRowData> TreeView { get; private set; }
 
-        private readonly IRowDataFactory<TRowData> _rowDataFactory;
-        private readonly ISheetViewColumnFactory _columnFactory;
+        private readonly ISheetRowDataFactory<TRowData> _rowDataFactory;
+        private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
 
-        public DefaultSheetView(IRowDataFactory<TRowData> rowDataFactory)
+        public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory)
         {
             _rowDataFactory = rowDataFactory;
-            var drawerFactory = new DefaultColumnDrawerFactory();
-            _columnFactory = new DefaultSheetViewColumnFactory(drawerFactory, this);
+            var drawerFactory = new DefaultSheetCellEditorFactory();
+            _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
             _sheetViewState = new SheetViewState<TRowData>(_columnFactory);
         }
 
@@ -70,9 +70,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 _columnFactory);
         }
 
-        void ISheetViewRemoveHandler.OnRemove(object rowData)
+        void ISheetRemoveRowHandler.OnRemove(object removeRowData)
         {
-            TreeView?.RemoveRow((TRowData)rowData);
+            if (removeRowData is TRowData rowData)
+            {
+                TreeView?.RemoveRow(rowData);
+            }
         }
     }
 }

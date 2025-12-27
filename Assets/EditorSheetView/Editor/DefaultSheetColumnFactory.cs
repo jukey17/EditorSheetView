@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public sealed class DefaultSheetViewColumnFactory : ISheetViewColumnFactory
+    public sealed class DefaultSheetColumnFactory : ISheetColumnFactory
     {
         private static readonly MultiColumnHeaderState.Column RemoveButtonColumn = new()
         {
@@ -20,61 +20,61 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             headerContent = GUIContent.none,
         };
 
-        private readonly IColumnDrawerFactory _columnDrawerFactory;
-        private readonly ISheetViewRemoveHandler _removeHandler;
+        private readonly ISheetCellEditorFactory _cellEditorFactory;
+        private readonly ISheetRemoveRowHandler _removeRowHandler;
 
-        public DefaultSheetViewColumnFactory(IColumnDrawerFactory columnDrawerFactory,
-            ISheetViewRemoveHandler removeHandler)
+        public DefaultSheetColumnFactory(ISheetCellEditorFactory cellEditorFactory,
+            ISheetRemoveRowHandler removeRowHandler)
         {
-            _columnDrawerFactory = columnDrawerFactory;
-            _removeHandler = removeHandler;
+            _cellEditorFactory = cellEditorFactory;
+            _removeRowHandler = removeRowHandler;
         }
 
-        public ISheetViewColumn[] CreateTreeViewColumns<TRowData>()
+        public ISheetColumn[] CreateTreeViewColumns<TRowData>()
         {
             var type = typeof(TRowData);
             var fields = GetFields(type)
-                .Select(field => new SheetViewFieldColumn(field, _columnDrawerFactory.Create(field.FieldType)))
-                .Cast<ISheetViewColumn>()
+                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field.FieldType)))
+                .Cast<ISheetColumn>()
                 .ToArray();
             if (fields.Length > 0)
             {
-                var result = new ISheetViewColumn[fields.Length + 1];
+                var result = new ISheetColumn[fields.Length + 1];
                 Array.Copy(fields, result, fields.Length);
-                result[fields.Length] = new SheetViewRemoveButtonColumn(_removeHandler);
+                result[fields.Length] = new SheetRemoveButtonColumn(_removeRowHandler);
                 return result;
             }
 
             var properties = GetProperties(type)
                 .Select(property =>
-                    new SheetViewPropertyColumn(property, _columnDrawerFactory.Create(property.PropertyType)))
-                .Cast<ISheetViewColumn>()
+                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property.PropertyType)))
+                .Cast<ISheetColumn>()
                 .ToArray();
             if (properties.Length > 0)
             {
-                var result = new ISheetViewColumn[properties.Length + 1];
+                var result = new ISheetColumn[properties.Length + 1];
                 Array.Copy(properties, result, properties.Length);
-                result[properties.Length] = new SheetViewRemoveButtonColumn(_removeHandler);
+                result[properties.Length] = new SheetRemoveButtonColumn(_removeRowHandler);
                 return result;
             }
 
 
-            var columns = new List<ISheetViewColumn>();
+            var columns = new List<ISheetColumn>();
             foreach (var member in GetMembers(type))
             {
                 if (member is FieldInfo field)
                 {
-                    columns.Add(new SheetViewFieldColumn(field, _columnDrawerFactory.Create(field.FieldType)));
+                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field.FieldType)));
                 }
 
                 if (member is PropertyInfo property)
                 {
-                    columns.Add(new SheetViewPropertyColumn(property,
-                        _columnDrawerFactory.Create(property.PropertyType)));
+                    columns.Add(new SheetPropertyColumn(property,
+                        _cellEditorFactory.Create(property.PropertyType)));
                 }
             }
 
-            columns.Add(new SheetViewRemoveButtonColumn(_removeHandler));
+            columns.Add(new SheetRemoveButtonColumn(_removeRowHandler));
             return columns.ToArray();
         }
 
@@ -106,13 +106,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private static FieldInfo[] GetFields(Type type)
         {
-            var attr = type.GetCustomAttribute<SheetViewUseFieldsAttribute>();
+            var attr = type.GetCustomAttribute<SheetUseFieldsAttribute>();
             return attr != null ? type.GetFields(attr.BindingFlags) : Array.Empty<FieldInfo>();
         }
 
         private static PropertyInfo[] GetProperties(Type type)
         {
-            var attr = type.GetCustomAttribute<SheetViewUsePropertiesAttribute>();
+            var attr = type.GetCustomAttribute<SheetUsePropertiesAttribute>();
             return attr != null ? type.GetProperties(attr.BindingFlags) : Array.Empty<PropertyInfo>();
         }
 
@@ -120,7 +120,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             return type.GetMembers(flags)
-                .Where(member => member.GetCustomAttribute<SheetViewUseMemberAttribute>() != null);
+                .Where(member => member.GetCustomAttribute<SheetUseMemberAttribute>() != null);
         }
     }
 }

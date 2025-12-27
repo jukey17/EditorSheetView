@@ -2,8 +2,8 @@
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public interface IColumnDrawer
+    public interface ISheetColumn
     {
-        object Draw(Rect rect, object value);
+        public void DrawCell(Rect rect, object rowData);
     }
 }

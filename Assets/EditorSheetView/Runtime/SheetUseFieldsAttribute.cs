@@ -6,16 +6,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Runtime
 {
     [AttributeUsage(AttributeTargets.Class)]
     [Conditional("UNITY_EDITOR")]
-    public sealed class SheetViewUseFieldsAttribute : Attribute
+    public sealed class SheetUseFieldsAttribute : Attribute
     {
         public BindingFlags BindingFlags { get; }
 
-        public SheetViewUseFieldsAttribute()
+        public SheetUseFieldsAttribute()
             : this(BindingFlags.Instance | BindingFlags.Public)
         {
         }
 
-        public SheetViewUseFieldsAttribute(BindingFlags bindingFlags)
+        public SheetUseFieldsAttribute(BindingFlags bindingFlags)
         {
             BindingFlags = bindingFlags;
         }
