@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -8,7 +8,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public sealed class SheetTreeView<TRowData> : TreeView<int>
     {
-        public TRowData[] Rows => _rowList.ToArray();
+        public IReadOnlyList<TRowData> Rows => _rowList;
+
+        public TRowData[] ToArray() => _rowList.ToArray();
 
         private readonly List<TRowData> _rowList = new();
         private readonly ISheetColumn[] _columns;
@@ -18,6 +20,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
+            
+            multiColumnHeader.sortingChanged += OnSortingChanged;
+            
             Reload();
         }
 
@@ -48,6 +53,41 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        public int RemoveSelectedRows(bool reload = true)
+        {
+            var selection = GetSelection();
+            if (selection == null || selection.Count == 0)
+            {
+                return 0;
+            }
+
+            var removedCount = 0;
+            var rowsToRemove = new List<TRowData>();
+            foreach (var id in selection)
+            {
+                if (id >= 0 && id < _rowList.Count)
+                {
+                    rowsToRemove.Add(_rowList[id]);
+                }
+            }
+
+            foreach (var row in rowsToRemove)
+            {
+                if (_rowList.Remove(row))
+                {
+                    removedCount++;
+                }
+            }
+
+            if (reload && removedCount > 0)
+            {
+                SetSelection(new List<int>());
+                Reload();
+            }
+
+            return removedCount;
+        }
+
         public void ClearRows(bool reload = true)
         {
             _rowList.Clear();
@@ -69,9 +109,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         protected override TreeViewItem<int> BuildRoot()
         {
             var root = new TreeViewItem<int>(0, -1, "root");
-            var items = _rowList.Select(data => new RowItem(data))
-                .Cast<TreeViewItem<int>>()
-                .ToList();
+
+            var items = new List<TreeViewItem<int>>(_rowList.Count);
+            for (var i = 0; i < _rowList.Count; i++)
+            {
+                items.Add(new RowItem(_rowList[i]) { id = i, depth = 0 });
+            }
+            
             SetupParentsAndChildrenFromDepths(root, items);
             return root;
         }
@@ -92,6 +136,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 base.RowGUI(args);
             }
+        }
+
+        private void OnSortingChanged(MultiColumnHeader header)
+        {
+            var sortedColumnIndex = header.sortedColumnIndex;
+            if (sortedColumnIndex < 0 || sortedColumnIndex >= _columns.Length)
+            {
+                return;
+            }
+
+            var column = _columns[sortedColumnIndex];
+            var ascending = header.IsSortedAscending(sortedColumnIndex);
+
+            _rowList.Sort((a, b) =>
+            {
+                var result = column.Compare(a, b);
+                return ascending ? result : -result;
+            });
+
+            Reload();
         }
 
         private sealed class RowItem : TreeViewItem<int>

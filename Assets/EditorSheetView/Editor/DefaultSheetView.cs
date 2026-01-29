@@ -4,7 +4,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler
     {
-        private const float ButtonWidth = 100.0f;
+        private const float ButtonWidth = 120.0f;
 
         public SheetTreeView<TRowData> TreeView { get; private set; }
 
@@ -12,12 +12,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
 
-        public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory)
+        public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory, string uniqueKey = null)
         {
             _rowDataFactory = rowDataFactory;
             var drawerFactory = new DefaultSheetCellEditorFactory();
             _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
-            _sheetViewState = new SheetViewState<TRowData>(_columnFactory);
+            
+            var stateKey = uniqueKey ?? rowDataFactory.GetType().FullName;
+            _sheetViewState = new SheetViewState<TRowData>(_columnFactory, stateKey);
         }
 
         public void SaveState()
@@ -49,6 +51,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
                     {
                         TreeView.AddRow(_rowDataFactory.CreateDefault());
+                    }
+
+                    if (GUILayout.Button("Remove Selected", GUILayout.Width(ButtonWidth)))
+                    {
+                        TreeView.RemoveSelectedRows();
                     }
 
                     if (GUILayout.Button("Clear", GUILayout.Width(ButtonWidth)))

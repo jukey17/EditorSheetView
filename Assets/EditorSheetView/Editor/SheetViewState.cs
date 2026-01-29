@@ -10,10 +10,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public MultiColumnHeaderState ColumnHeaderState { get; private set; }
 
         private readonly ISheetColumnFactory _columnFactory;
+        private readonly string _uniqueKey;
 
-        public SheetViewState(ISheetColumnFactory columnFactory)
+        public SheetViewState(ISheetColumnFactory columnFactory, string uniqueKey = null)
         {
             _columnFactory = columnFactory;
+            _uniqueKey = uniqueKey ?? GetType().FullName;
             Load();
         }
 
@@ -66,8 +68,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private string GeneratePrefsKey(string key)
         {
-            var typeFullName = GetType().FullName;
-            return $"{typeFullName}.{key}";
+            return $"{_uniqueKey}.{key}";
         }
     }
 }

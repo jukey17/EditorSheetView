@@ -81,7 +81,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
         {
             return GetMembers<TRowData>()
-                .Select(member => new MultiColumnHeaderState.Column { headerContent = new GUIContent(member.Name) })
+                .Select(member => new MultiColumnHeaderState.Column
+                {
+                    headerContent = new GUIContent(member.Name),
+                    canSort = true
+                })
                 .Append(RemoveButtonColumn)
                 .ToArray();
         }

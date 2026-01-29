@@ -1,9 +1,12 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public interface ISheetColumn
     {
-        public void DrawCell(Rect rect, object rowData);
+        void DrawCell(Rect rect, object rowData);
+
+        int Compare(object a, object b);
     }
 }

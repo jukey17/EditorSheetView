@@ -28,7 +28,7 @@ namespace EditorSheetViewExamples.Editor
                 postWrapMode = WrapMode.Default
             };
             return new ExampleData(
-                _sheetView.TreeView.Rows.Length,
+                _sheetView.TreeView.Rows.Count,
                 "",
                 false,
                 default,
@@ -40,7 +40,7 @@ namespace EditorSheetViewExamples.Editor
 
         private void Save()
         {
-            var dataList = new ExampleDataList(_sheetView.TreeView.Rows);
+            var dataList = new ExampleDataList(_sheetView.TreeView.ToArray());
             var json = dataList.ToJson();
             File.WriteAllText(_path, json);
             AssetDatabase.Refresh();
@@ -77,12 +77,12 @@ namespace EditorSheetViewExamples.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     _path = EditorGUILayout.TextField("Path", _path);
-                    if (GUILayout.Button("Save", GUILayout.Width(100)))
+                    if (GUILayout.Button("Save", GUILayout.Width(120)))
                     {
                         Save();
                     }
 
-                    if (GUILayout.Button("Load", GUILayout.Width(100)))
+                    if (GUILayout.Button("Load", GUILayout.Width(120)))
                     {
                         Load();
                     }
