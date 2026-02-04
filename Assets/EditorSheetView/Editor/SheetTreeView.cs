@@ -153,6 +153,44 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        protected override void ContextClickedItem(int id)
+        {
+            if (id < 0 || id >= _rowList.Count)
+            {
+                return;
+            }
+
+            var menu = new GenericMenu();
+            menu.AddItem(new GUIContent("Duplicate"), false, () => DuplicateRow(id));
+            menu.AddItem(new GUIContent("Delete"), false, () => DeleteRow(id));
+            menu.ShowAsContext();
+        }
+
+        private void DuplicateRow(int id)
+        {
+            if (id < 0 || id >= _rowList.Count)
+            {
+                return;
+            }
+
+            var original = _rowList[id];
+            var json = JsonUtility.ToJson(original);
+            var copy = JsonUtility.FromJson<TRowData>(json);
+            _rowList.Insert(id + 1, copy);
+            Reload();
+        }
+
+        private void DeleteRow(int id)
+        {
+            if (id < 0 || id >= _rowList.Count)
+            {
+                return;
+            }
+
+            _rowList.RemoveAt(id);
+            Reload();
+        }
+
         private void OnSortingChanged(MultiColumnHeader header)
         {
             var sortedColumnIndex = header.sortedColumnIndex;
