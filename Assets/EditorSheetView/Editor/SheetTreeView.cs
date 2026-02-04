@@ -15,6 +15,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly List<TRowData> _rowList = new();
         private readonly ISheetColumn[] _columns;
         private Func<TRowData, string, bool> _searchFilter;
+        private Func<TRowData, string> _searchTextProvider;
 
         public SheetTreeView(TreeViewState<int> treeViewState, MultiColumnHeaderState multiColumnHeaderState,
             ISheetColumnFactory columnFactory)
@@ -103,6 +104,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _searchFilter = filter;
         }
 
+        public void SetSearchTextProvider(Func<TRowData, string> provider)
+        {
+            _searchTextProvider = provider;
+        }
+
         public void DrawExpand()
         {
             var rect = EditorGUILayout.GetControlRect(
@@ -120,15 +126,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             for (var i = 0; i < _rowList.Count; i++)
             {
                 var row = _rowList[i];
-                if (!string.IsNullOrEmpty(searchString) && _searchFilter != null)
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    if (!_searchFilter(row, searchString))
+                    if (_searchFilter != null)
                     {
-                        continue;
+                        if (!_searchFilter(row, searchString))
+                        {
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        var searchText = GetSearchText(row);
+                        if (!searchText.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
                     }
                 }
 
-                items.Add(new RowItem(row) { id = i, depth = 0 });
+                items.Add(new RowItem(row, GetSearchText(row)) { id = i, depth = 0 });
             }
 
             SetupParentsAndChildrenFromDepths(root, items);
@@ -211,13 +228,24 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             Reload();
         }
 
+        private string GetSearchText(TRowData row)
+        {
+            if (_searchTextProvider != null)
+            {
+                return _searchTextProvider(row) ?? string.Empty;
+            }
+
+            return row?.ToString() ?? string.Empty;
+        }
+
         private sealed class RowItem : TreeViewItem<int>
         {
             public TRowData Data { get; }
 
-            public RowItem(TRowData data)
+            public RowItem(TRowData data, string displayName)
             {
                 Data = data;
+                this.displayName = displayName ?? string.Empty;
             }
         }
     }

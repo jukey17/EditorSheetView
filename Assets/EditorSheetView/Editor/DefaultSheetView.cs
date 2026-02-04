@@ -15,6 +15,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly SheetViewState<TRowData> _sheetViewState;
         private string _searchString = "";
         private Func<TRowData, string, bool> _searchFilter;
+        private Func<TRowData, string> _searchTextProvider;
 
         public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory, string uniqueKey = null)
         {
@@ -41,6 +42,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             _searchFilter = filter;
             TreeView?.SetSearchFilter(filter);
+        }
+
+        public void SetSearchTextProvider(Func<TRowData, string> provider)
+        {
+            _searchTextProvider = provider;
+            TreeView?.SetSearchTextProvider(provider);
         }
 
         public void Draw()
@@ -97,6 +104,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             TreeView = new SheetTreeView<TRowData>(_sheetViewState.TreeViewState, _sheetViewState.ColumnHeaderState,
                 _columnFactory);
+            if (_searchFilter != null)
+            {
+                TreeView.SetSearchFilter(_searchFilter);
+            }
+
+            if (_searchTextProvider != null)
+            {
+                TreeView.SetSearchTextProvider(_searchTextProvider);
+            }
         }
 
         void ISheetRemoveRowHandler.OnRemove(object removeRowData)
