@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEditor;
+using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
@@ -11,6 +13,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetRowDataFactory<TRowData> _rowDataFactory;
         private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
+        private string _searchString = "";
+        private Func<TRowData, string, bool> _searchFilter;
 
         public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory, string uniqueKey = null)
         {
@@ -33,6 +37,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             EnsureTreeView();
         }
 
+        public void SetSearchFilter(Func<TRowData, string, bool> filter)
+        {
+            _searchFilter = filter;
+            TreeView?.SetSearchFilter(filter);
+        }
+
         public void Draw()
         {
             if (TreeView == null)
@@ -42,6 +52,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             using (new GUILayout.VerticalScope("box"))
             {
+                using (new GUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("Search", GUILayout.Width(50));
+                    var newSearch = EditorGUILayout.TextField(_searchString);
+                    if (newSearch != _searchString)
+                    {
+                        _searchString = newSearch;
+                        TreeView.searchString = _searchString;
+                        TreeView.Reload();
+                    }
+                }
+
                 TreeView.DrawExpand();
 
                 using (new GUILayout.HorizontalScope())
