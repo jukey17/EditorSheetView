@@ -20,6 +20,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             headerContent = GUIContent.none,
         };
 
+        private static readonly Dictionary<Type, MemberInfo[]> MemberCache = new();
+
         private readonly ISheetCellEditorFactory _cellEditorFactory;
         private readonly ISheetRemoveRowHandler _removeRowHandler;
 
@@ -80,7 +82,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
         {
-            return GetMembers<TRowData>()
+            return GetCachedMembers<TRowData>()
                 .Select(member => new MultiColumnHeaderState.Column
                 {
                     headerContent = new GUIContent(member.Name),
@@ -90,9 +92,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 .ToArray();
         }
 
-        private static IEnumerable<MemberInfo> GetMembers<TRowData>()
+        private static MemberInfo[] GetCachedMembers<TRowData>()
         {
             var type = typeof(TRowData);
+            if (MemberCache.TryGetValue(type, out var cached))
+            {
+                return cached;
+            }
+
+            var members = ComputeMembers(type);
+            MemberCache[type] = members.ToArray();
+            return MemberCache[type];
+        }
+
+        private static IEnumerable<MemberInfo> ComputeMembers(Type type)
+        {
             var fields = GetFields(type);
             if (fields.Length > 0)
             {
@@ -125,6 +139,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             return type.GetMembers(flags)
                 .Where(member => member.GetCustomAttribute<SheetUseMemberAttribute>() != null);
+        }
+
+        public static void ClearCache()
+        {
+            MemberCache.Clear();
         }
     }
 }
