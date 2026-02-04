@@ -14,15 +14,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private readonly List<TRowData> _rowList = new();
         private readonly ISheetColumn[] _columns;
+        private Func<TRowData, string, bool> _searchFilter;
 
         public SheetTreeView(TreeViewState<int> treeViewState, MultiColumnHeaderState multiColumnHeaderState,
             ISheetColumnFactory columnFactory)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
-            
+
             multiColumnHeader.sortingChanged += OnSortingChanged;
-            
+
             Reload();
         }
 
@@ -97,6 +98,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        public void SetSearchFilter(Func<TRowData, string, bool> filter)
+        {
+            _searchFilter = filter;
+        }
+
         public void DrawExpand()
         {
             var rect = EditorGUILayout.GetControlRect(
@@ -113,9 +119,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var items = new List<TreeViewItem<int>>(_rowList.Count);
             for (var i = 0; i < _rowList.Count; i++)
             {
-                items.Add(new RowItem(_rowList[i]) { id = i, depth = 0 });
+                var row = _rowList[i];
+                if (!string.IsNullOrEmpty(searchString) && _searchFilter != null)
+                {
+                    if (!_searchFilter(row, searchString))
+                    {
+                        continue;
+                    }
+                }
+
+                items.Add(new RowItem(row) { id = i, depth = 0 });
             }
-            
+
             SetupParentsAndChildrenFromDepths(root, items);
             return root;
         }
