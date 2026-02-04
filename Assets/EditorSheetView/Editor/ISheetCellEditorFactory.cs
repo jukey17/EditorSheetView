@@ -1,9 +1,9 @@
-﻿using System;
+﻿using System.Reflection;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public interface ISheetCellEditorFactory
     {
-        public ISheetCellEditor Create(Type type);
+        public ISheetCellEditor Create(MemberInfo member);
     }
 }

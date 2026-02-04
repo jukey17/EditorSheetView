@@ -36,7 +36,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             var type = typeof(TRowData);
             var fields = GetFields(type)
-                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field.FieldType)))
+                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field)))
                 .Cast<ISheetColumn>()
                 .ToArray();
             if (fields.Length > 0)
@@ -49,7 +49,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             var properties = GetProperties(type)
                 .Select(property =>
-                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property.PropertyType)))
+                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property)))
                 .Cast<ISheetColumn>()
                 .ToArray();
             if (properties.Length > 0)
@@ -66,13 +66,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 if (member is FieldInfo field)
                 {
-                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field.FieldType)));
+                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field)));
                 }
 
                 if (member is PropertyInfo property)
                 {
                     columns.Add(new SheetPropertyColumn(property,
-                        _cellEditorFactory.Create(property.PropertyType)));
+                        _cellEditorFactory.Create(property)));
                 }
             }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using Jukey17Games.Utilities.EditorSheetView.Runtime;
 using UnityEngine;
@@ -8,123 +9,100 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public sealed class DefaultSheetCellEditorFactory : ISheetCellEditorFactory
     {
-        public ISheetCellEditor Create(Type type)
+        private readonly Dictionary<MemberInfo, Func<ISheetCellEditor>> _memberEditorCreators = new();
+        private readonly TypedSheetCellEditorFactory _typedFactory = new();
+
+        public TypedSheetCellEditorFactory TypedFactory => _typedFactory;
+
+        public DefaultSheetCellEditorFactory()
         {
-            Assert.IsNotNull(type);
+            RegisterDefaults(_typedFactory);
+        }
 
-            if (type == typeof(bool))
+        public ISheetCellEditor Create(MemberInfo member)
+        {
+            Assert.IsNotNull(member);
+
+            if (_memberEditorCreators.TryGetValue(member, out var cachedCreator))
             {
-                return new ToggleCellEditor();
+                return cachedCreator();
             }
 
-            if (type == typeof(int))
+            var creator = CreateCreator(member);
+            _memberEditorCreators[member] = creator;
+            return creator();
+        }
+
+        private Func<ISheetCellEditor> CreateCreator(MemberInfo member)
+        {
+            var type = GetValueType(member);
+  
+            if (_typedFactory.TryGetCreator(type, out var creator))
             {
-                var attr = type.GetCustomAttribute<SheetIntSliderParamsAttribute>();
-                if (attr != null)
-                {
-                    return new IntSliderCellEditor(attr.MinValue, attr.MaxValue);
-                }
-
-                return new IntCellEditor();
-            }
-
-            if (type == typeof(long))
-            {
-                return new LongCellEditor();
-            }
-
-            if (type == typeof(float))
-            {
-                var attr = type.GetCustomAttribute<SheetFloatSliderParamsAttribute>();
-                if (attr != null)
-                {
-                    return new FloatSliderCellEditor(attr.MinValue, attr.MaxValue);
-                }
-
-                return new FloatCellEditor();
-            }
-
-            if (type == typeof(double))
-            {
-                return new DoubleCellEditor();
-            }
-
-            if (type == typeof(Vector2))
-            {
-                return new Vector2CellEditor();
-            }
-
-            if (type == typeof(Vector3))
-            {
-                return new Vector3CellEditor();
-            }
-
-            if (type == typeof(Vector4))
-            {
-                return new Vector4CellEditor();
-            }
-
-            if (type == typeof(Vector2Int))
-            {
-                return new Vector2IntCellEditor();
-            }
-
-            if (type == typeof(Vector3Int))
-            {
-                return new Vector3IntCellEditor();
-            }
-
-            if (type == typeof(Rect))
-            {
-                return new RectCellEditor();
-            }
-
-            if (type == typeof(RectInt))
-            {
-                return new RectIntCellEditor();
-            }
-
-            if (type == typeof(Bounds))
-            {
-                return new BoundsCellEditor();
-            }
-
-            if (type == typeof(BoundsInt))
-            {
-                return new BoundsIntCellEditor();
-            }
-
-            if (type == typeof(Color))
-            {
-                return new ColorCellEditor();
-            }
-
-            if (type == typeof(Gradient))
-            {
-                return new GradientCellEditor();
-            }
-
-            if (type == typeof(AnimationCurve))
-            {
-                return new CurveCellEditor();
-            }
-
-            if (type == typeof(string))
-            {
-                return new TextCellEditor();
+                return () => creator.Create(member);
             }
 
             if (type.IsEnum)
             {
                 if (type.GetCustomAttribute<FlagsAttribute>() != null)
                 {
-                    return new EnumFlagsCellEditor();
+                    return () => new EnumFlagsCellEditor();
                 }
 
-                return new EnumCellEditor();
+                return () => new EnumCellEditor();
             }
 
             throw new NotSupportedException($"Type:{type} is not supported.");
+        }
+
+        private static Type GetValueType(MemberInfo member)
+        {
+            return member switch
+            {
+                FieldInfo field => field.FieldType,
+                PropertyInfo property => property.PropertyType,
+                _ => throw new NotSupportedException($"Member:{member.MemberType} is not supported.")
+            };
+        }
+
+        private static void RegisterDefaults(TypedSheetCellEditorFactory factory)
+        {
+            factory.RegisterEditor<bool>(() => new ToggleCellEditor());
+            factory.RegisterEditor<int>(member =>
+            {
+                var attr = member.GetCustomAttribute<SheetIntSliderParamsAttribute>();
+                if (attr != null)
+                {
+                    return new IntSliderCellEditor(attr.MinValue, attr.MaxValue);
+                }
+
+                return new IntCellEditor();
+            });
+            factory.RegisterEditor<long>(() => new LongCellEditor());
+            factory.RegisterEditor<float>(member =>
+            {
+                var attr = member.GetCustomAttribute<SheetFloatSliderParamsAttribute>();
+                if (attr != null)
+                {
+                    return new FloatSliderCellEditor(attr.MinValue, attr.MaxValue);
+                }
+
+                return new FloatCellEditor();
+            });
+            factory.RegisterEditor<double>(() => new DoubleCellEditor());
+            factory.RegisterEditor<string>(() => new TextCellEditor());
+            factory.RegisterEditor<Vector2>(() => new Vector2CellEditor());
+            factory.RegisterEditor<Vector3>(() => new Vector3CellEditor());
+            factory.RegisterEditor<Vector4>(() => new Vector4CellEditor());
+            factory.RegisterEditor<Vector2Int>(() => new Vector2IntCellEditor());
+            factory.RegisterEditor<Vector3Int>(() => new Vector3IntCellEditor());
+            factory.RegisterEditor<Rect>(() => new RectCellEditor());
+            factory.RegisterEditor<RectInt>(() => new RectIntCellEditor());
+            factory.RegisterEditor<Bounds>(() => new BoundsCellEditor());
+            factory.RegisterEditor<BoundsInt>(() => new BoundsIntCellEditor());
+            factory.RegisterEditor<Color>(() => new ColorCellEditor());
+            factory.RegisterEditor<Gradient>(() => new GradientCellEditor());
+            factory.RegisterEditor<AnimationCurve>(() => new CurveCellEditor());
         }
     }
 }
