@@ -1,0 +1,19 @@
+{
+    "name": "Jukey17Games.Utilities.EditorSheetView.Editor.Default",
+    "rootNamespace": "Jukey17Games.Utilities.EditorSheetView.Editor",
+    "references": [
+        "GUID:34ac348e800e44e8b0689443299045ab",
+        "GUID:7e4d77df428d491bb24c11898b96bbf8"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
