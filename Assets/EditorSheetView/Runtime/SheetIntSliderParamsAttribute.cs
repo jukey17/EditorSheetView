@@ -9,7 +9,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Runtime
     {
         public int MinValue { get; }
         public int MaxValue { get; }
-        
+
         public SheetIntSliderParamsAttribute(int minValue, int maxValue)
         {
             MinValue = minValue;

@@ -19,7 +19,6 @@ namespace EditorSheetViewExamples.Editor
             GetWindow<ExampleEditorWindow>("Example Editor Window");
         }
 
-
         public ExampleData CreateDefault()
         {
             var curve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(1, 1))

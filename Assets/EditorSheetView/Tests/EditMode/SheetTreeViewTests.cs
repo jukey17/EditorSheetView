@@ -100,8 +100,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             Assert.That(removed, Is.EqualTo(1));
             Assert.That(tree.Rows.Count, Is.EqualTo(2));
-            Assert.That(((RowData)tree.Rows[0]).Id, Is.EqualTo(1));
-            Assert.That(((RowData)tree.Rows[1]).Id, Is.EqualTo(3));
+            Assert.That(tree.Rows[0].Id, Is.EqualTo(1));
+            Assert.That(tree.Rows[1].Id, Is.EqualTo(3));
         }
 
         [Test]
@@ -143,8 +143,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             header.SetSorting(0, true);
             InvokeSortingChanged(tree, header);
 
-            Assert.That(((RowData)tree.Rows[0]).Id, Is.EqualTo(1));
-            Assert.That(((RowData)tree.Rows[1]).Id, Is.EqualTo(2));
+            Assert.That(tree.Rows[0].Id, Is.EqualTo(1));
+            Assert.That(tree.Rows[1].Id, Is.EqualTo(2));
         }
 
         private static SheetTreeView<RowData> CreateTreeView()

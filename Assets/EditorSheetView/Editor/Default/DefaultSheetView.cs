@@ -27,7 +27,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _rowDataFactory = rowDataFactory;
             var drawerFactory = new DefaultSheetCellEditorFactory();
             _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
-            
+
             var stateKey = uniqueKey ?? rowDataFactory.GetType().FullName;
             _sheetViewState = new SheetViewState<TRowData>(_columnFactory, stateKey);
         }

@@ -65,7 +65,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (float)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.FloatField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -83,7 +83,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (double)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.DoubleField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -101,7 +101,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Vector2)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Vector2Field(rect, GUIContent.none, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -119,7 +119,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Vector3)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Vector3Field(rect, GUIContent.none, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -137,7 +137,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Vector4)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Vector4Field(rect, GUIContent.none, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -155,7 +155,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Vector2Int)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Vector2IntField(rect, GUIContent.none, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -173,7 +173,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Vector3Int)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Vector3IntField(rect, GUIContent.none, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -200,7 +200,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (int)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.IntSlider(rect, currentValue, _min, _max);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -227,7 +227,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (float)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.Slider(rect, currentValue, _min, _max);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -245,7 +245,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Rect)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.RectField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -263,7 +263,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (RectInt)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.RectIntField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -281,7 +281,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Bounds)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.BoundsField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -299,7 +299,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (BoundsInt)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.BoundsIntField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -317,7 +317,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Color)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.ColorField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -335,7 +335,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Gradient)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.GradientField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -353,7 +353,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (AnimationCurve)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.CurveField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -371,7 +371,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (string)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.TextField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -382,7 +382,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
-
     public sealed class EnumCellEditor : ISheetCellEditor
     {
         public bool TryEdit(Rect rect, object current, out object next)
@@ -390,7 +389,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Enum)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.EnumPopup(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
@@ -408,7 +407,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var currentValue = (Enum)current;
             using var scope = new EditorGUI.ChangeCheckScope();
             var nextValue = EditorGUI.EnumFlagsField(rect, currentValue);
-             if (scope.changed)
+            if (scope.changed)
             {
                 next = nextValue;
                 return true;
