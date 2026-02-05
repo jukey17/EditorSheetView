@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
@@ -9,18 +10,22 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     {
         private readonly FieldInfo _fieldInfo;
         private readonly ISheetCellEditor _editor;
+        private readonly ISheetUndoHandler _undoHandler;
 
-        public SheetFieldColumn(FieldInfo fieldInfo, ISheetCellEditor editor)
+        public SheetFieldColumn(FieldInfo fieldInfo, ISheetCellEditor editor, ISheetUndoHandler undoHandler = null)
         {
             _fieldInfo = fieldInfo;
             _editor = editor;
+            _undoHandler = undoHandler;
         }
 
         public void DrawCell(Rect rect, object rowData)
         {
             if (_editor.TryEdit(rect, _fieldInfo.GetValue(rowData), out var next))
             {
+                _undoHandler?.Record("Edit Cell");
                 _fieldInfo.SetValue(rowData, next);
+                _undoHandler?.CaptureSnapshot();
             }
         }
 
@@ -36,18 +41,22 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     {
         private readonly PropertyInfo _propertyInfo;
         private readonly ISheetCellEditor _editor;
+        private readonly ISheetUndoHandler _undoHandler;
 
-        public SheetPropertyColumn(PropertyInfo propertyInfo, ISheetCellEditor editor)
+        public SheetPropertyColumn(PropertyInfo propertyInfo, ISheetCellEditor editor, ISheetUndoHandler undoHandler = null)
         {
             _propertyInfo = propertyInfo;
             _editor = editor;
+            _undoHandler = undoHandler;
         }
 
         public void DrawCell(Rect rect, object rowData)
         {
             if (_editor.TryEdit(rect, _propertyInfo.GetValue(rowData), out var next))
             {
+                _undoHandler?.Record("Edit Cell");
                 _propertyInfo.SetValue(rowData, next);
+                _undoHandler?.CaptureSnapshot();
             }
         }
 

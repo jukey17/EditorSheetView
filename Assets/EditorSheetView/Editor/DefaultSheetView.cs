@@ -1,12 +1,14 @@
-﻿using System;
+using System;
 using UnityEditor;
 using UnityEngine;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler
     {
         private const float ButtonWidth = 120.0f;
+        private const int DefaultUndoHistory = 64;
 
         public SheetTreeView<TRowData> TreeView { get; private set; }
 
@@ -16,6 +18,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private string _searchString = "";
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
+        private ISheetUndoSerializer<TRowData> _undoSerializer;
+        private SheetUndoBuffer _undoBuffer;
+        private SheetUndoHandler<TRowData> _undoHandler;
 
         public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory, string uniqueKey = null)
         {
@@ -50,6 +55,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             TreeView?.SetSearchTextProvider(provider);
         }
 
+        public void SetUndoSerializer(ISheetUndoSerializer<TRowData> serializer)
+        {
+            _undoSerializer = serializer;
+        }
+
         public void Draw()
         {
             if (TreeView == null)
@@ -65,9 +75,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     var newSearch = EditorGUILayout.TextField(_searchString);
                     if (newSearch != _searchString)
                     {
+                        _undoHandler?.Record("Search");
                         _searchString = newSearch;
                         TreeView.searchString = _searchString;
                         TreeView.Reload();
+                        _undoHandler?.CaptureSnapshot();
                     }
                 }
 
@@ -102,8 +114,36 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return;
             }
 
-            TreeView = new SheetTreeView<TRowData>(_sheetViewState.TreeViewState, _sheetViewState.ColumnHeaderState,
-                _columnFactory);
+            _undoSerializer ??= new JsonSheetUndoSerializer<TRowData>();
+            _undoBuffer ??= ScriptableObject.CreateInstance<SheetUndoBuffer>();
+            _undoBuffer.hideFlags = HideFlags.HideAndDontSave;
+
+            var undoHandler = new SheetUndoHandler<TRowData>(
+                _undoBuffer,
+                _undoSerializer,
+                () => TreeView?.Rows,
+                rows => TreeView?.SetRows(rows, false),
+                () => _searchString,
+                SetSearchString,
+                () => TreeView?.GetSortState() ?? (-1, true),
+                (col, asc) => TreeView?.SetSortState(col, asc),
+                () => TreeView?.GetSelectionArray() ?? new int[0],
+                selection => TreeView?.SetSelectionArray(selection),
+                () => TreeView?.Reload(),
+                DefaultUndoHistory);
+
+            if (_columnFactory is DefaultSheetColumnFactory defaultFactory)
+            {
+                defaultFactory.SetUndoHandler(undoHandler);
+            }
+
+            _undoHandler = undoHandler;
+
+            TreeView = new SheetTreeView<TRowData>(
+                _sheetViewState.TreeViewState,
+                _sheetViewState.ColumnHeaderState,
+                _columnFactory,
+                _undoHandler);
             if (_searchFilter != null)
             {
                 TreeView.SetSearchFilter(_searchFilter);
@@ -113,6 +153,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 TreeView.SetSearchTextProvider(_searchTextProvider);
             }
+
+            _undoHandler.CaptureSnapshot();
         }
 
         void ISheetRemoveRowHandler.OnRemove(object removeRowData)
@@ -120,6 +162,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             if (removeRowData is TRowData rowData)
             {
                 TreeView?.RemoveRow(rowData);
+            }
+        }
+
+        private void SetSearchString(string value)
+        {
+            _searchString = value ?? string.Empty;
+            if (TreeView != null)
+            {
+                TreeView.searchString = _searchString;
             }
         }
     }

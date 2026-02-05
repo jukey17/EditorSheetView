@@ -58,6 +58,7 @@ namespace EditorSheetViewExamples.Editor
         private void OnEnable()
         {
             _sheetView ??= new DefaultSheetView<ExampleData>(this);
+            _sheetView.SetUndoSerializer(new ExampleDataUndoSerializer());
             _sheetView.SetSearchTextProvider(row =>
                 $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.FloatValue}");
             _sheetView.LoadState();

@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Jukey17Games.Utilities.EditorSheetView.Runtime;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
@@ -24,19 +25,27 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private readonly ISheetCellEditorFactory _cellEditorFactory;
         private readonly ISheetRemoveRowHandler _removeRowHandler;
+        private ISheetUndoHandler _undoHandler;
 
         public DefaultSheetColumnFactory(ISheetCellEditorFactory cellEditorFactory,
-            ISheetRemoveRowHandler removeRowHandler)
+            ISheetRemoveRowHandler removeRowHandler,
+            ISheetUndoHandler undoHandler = null)
         {
             _cellEditorFactory = cellEditorFactory;
             _removeRowHandler = removeRowHandler;
+            _undoHandler = undoHandler;
+        }
+
+        public void SetUndoHandler(ISheetUndoHandler undoHandler)
+        {
+            _undoHandler = undoHandler;
         }
 
         public ISheetColumn[] CreateTreeViewColumns<TRowData>()
         {
             var type = typeof(TRowData);
             var fields = GetFields(type)
-                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field)))
+                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler))
                 .Cast<ISheetColumn>()
                 .ToArray();
             if (fields.Length > 0)
@@ -49,7 +58,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             var properties = GetProperties(type)
                 .Select(property =>
-                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property)))
+                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property), _undoHandler))
                 .Cast<ISheetColumn>()
                 .ToArray();
             if (properties.Length > 0)
@@ -66,13 +75,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 if (member is FieldInfo field)
                 {
-                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field)));
+                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler));
                 }
 
                 if (member is PropertyInfo property)
                 {
                     columns.Add(new SheetPropertyColumn(property,
-                        _cellEditorFactory.Create(property)));
+                        _cellEditorFactory.Create(property),
+                        _undoHandler));
                 }
             }
 
