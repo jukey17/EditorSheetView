@@ -1,0 +1,99 @@
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using Jukey17Games.Utilities.EditorSheetView.Editor;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
+
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
+{
+    public sealed class SheetColumnsTests
+    {
+        private sealed class RowData
+        {
+            public int Number;
+            public string Name;
+            public int Prop { get; set; }
+        }
+
+        private sealed class FakeCellEditor : ISheetCellEditor
+        {
+            private readonly object _next;
+            private readonly bool _changed;
+
+            public FakeCellEditor(object next, bool changed = true)
+            {
+                _next = next;
+                _changed = changed;
+            }
+
+            public bool TryEdit(Rect rect, object current, out object next)
+            {
+                next = _next;
+                return _changed;
+            }
+        }
+
+        private sealed class FakeUndoHandler : ISheetUndoHandler
+        {
+            public int RecordCount { get; private set; }
+            public int SnapshotCount { get; private set; }
+
+            public void Record(string actionName)
+            {
+                RecordCount++;
+            }
+
+            public void CaptureSnapshot()
+            {
+                SnapshotCount++;
+            }
+
+            public void ApplySnapshot()
+            {
+            }
+        }
+
+        [Test]
+        public void SheetFieldColumn_DrawCell_UpdatesValueAndUndo()
+        {
+            var row = new RowData { Number = 1 };
+            var field = typeof(RowData).GetField(nameof(RowData.Number), BindingFlags.Instance | BindingFlags.Public);
+            var undo = new FakeUndoHandler();
+            var column = new SheetFieldColumn(field, new FakeCellEditor(5), undo);
+
+            column.DrawCell(new Rect(), row);
+
+            Assert.That(row.Number, Is.EqualTo(5));
+            Assert.That(undo.RecordCount, Is.EqualTo(1));
+            Assert.That(undo.SnapshotCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SheetPropertyColumn_DrawCell_UpdatesValueAndUndo()
+        {
+            var row = new RowData { Prop = 3 };
+            var property = typeof(RowData).GetProperty(nameof(RowData.Prop), BindingFlags.Instance | BindingFlags.Public);
+            var undo = new FakeUndoHandler();
+            var column = new SheetPropertyColumn(property, new FakeCellEditor(9), undo);
+
+            column.DrawCell(new Rect(), row);
+
+            Assert.That(row.Prop, Is.EqualTo(9));
+            Assert.That(undo.RecordCount, Is.EqualTo(1));
+            Assert.That(undo.SnapshotCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SheetFieldColumn_Compare_HandlesNull()
+        {
+            var rowA = new RowData { Name = null };
+            var rowB = new RowData { Name = "b" };
+            var field = typeof(RowData).GetField(nameof(RowData.Name), BindingFlags.Instance | BindingFlags.Public);
+            var column = new SheetFieldColumn(field, new FakeCellEditor(null, changed: false));
+
+            var result = column.Compare(rowA, rowB);
+
+            Assert.That(result, Is.LessThan(0));
+        }
+    }
+}

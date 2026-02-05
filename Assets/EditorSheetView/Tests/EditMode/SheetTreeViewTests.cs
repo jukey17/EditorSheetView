@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor.IMGUI.Controls;
+using UnityEngine;
+using Jukey17Games.Utilities.EditorSheetView.Editor;
+
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
+{
+    public sealed class SheetTreeViewTests
+    {
+        private sealed class RowData
+        {
+            public int Id;
+            public string Name;
+
+            public override string ToString()
+            {
+                return Name ?? string.Empty;
+            }
+        }
+
+        private sealed class TestColumn : ISheetColumn
+        {
+            private readonly Func<object, object, int> _compare;
+
+            public TestColumn(Func<object, object, int> compare)
+            {
+                _compare = compare;
+            }
+
+            public void DrawCell(Rect rect, object rowData)
+            {
+            }
+
+            public int Compare(object a, object b)
+            {
+                return _compare(a, b);
+            }
+        }
+
+        private sealed class TestColumnFactory : ISheetColumnFactory
+        {
+            private readonly ISheetColumn[] _columns;
+            private readonly MultiColumnHeaderState.Column[] _headers;
+
+            public TestColumnFactory(ISheetColumn[] columns)
+            {
+                _columns = columns;
+                _headers = new MultiColumnHeaderState.Column[columns.Length];
+                for (var i = 0; i < columns.Length; i++)
+                {
+                    _headers[i] = new MultiColumnHeaderState.Column
+                    {
+                        headerContent = new GUIContent($"Col{i}"),
+                        canSort = true
+                    };
+                }
+            }
+
+            public ISheetColumn[] CreateTreeViewColumns<TRowData>()
+            {
+                return _columns;
+            }
+
+            public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
+            {
+                return _headers;
+            }
+        }
+
+        [Test]
+        public void AddRemoveClear_ModifiesRows()
+        {
+            var tree = CreateTreeView();
+
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+
+            Assert.That(tree.Rows.Count, Is.EqualTo(2));
+
+            tree.RemoveRow(tree.Rows[0]);
+            Assert.That(tree.Rows.Count, Is.EqualTo(1));
+
+            tree.ClearRows();
+            Assert.That(tree.Rows.Count, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void RemoveSelectedRows_RemovesSelection()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+            tree.AddRow(new RowData { Id = 3, Name = "three" });
+
+            tree.SetSelection(new List<int> { 1 });
+            var removed = tree.RemoveSelectedRows();
+
+            Assert.That(removed, Is.EqualTo(1));
+            Assert.That(tree.Rows.Count, Is.EqualTo(2));
+            Assert.That(((RowData)tree.Rows[0]).Id, Is.EqualTo(1));
+            Assert.That(((RowData)tree.Rows[1]).Id, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void SearchFilter_UsesCustomPredicate()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 1, Name = "alpha" });
+            tree.AddRow(new RowData { Id = 2, Name = "beta" });
+
+            tree.SetSearchFilter((row, text) => row.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase));
+            tree.searchString = "a";
+
+            var root = BuildRoot(tree);
+            Assert.That(root.children, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void SearchTextProvider_UsesProvidedText()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 1, Name = "alpha" });
+            tree.AddRow(new RowData { Id = 2, Name = "beta" });
+
+            tree.SetSearchTextProvider(row => $"{row.Name}_x");
+            tree.searchString = "x";
+
+            var root = BuildRoot(tree);
+            Assert.That(root.children, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public void Sorting_OrdersRowsUsingColumnCompare()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+
+            var header = GetHeader(tree);
+            header.SetSorting(0, true);
+            InvokeSortingChanged(tree, header);
+
+            Assert.That(((RowData)tree.Rows[0]).Id, Is.EqualTo(1));
+            Assert.That(((RowData)tree.Rows[1]).Id, Is.EqualTo(2));
+        }
+
+        private static SheetTreeView<RowData> CreateTreeView()
+        {
+            var columns = new ISheetColumn[]
+            {
+                new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
+            };
+            var factory = new TestColumnFactory(columns);
+            var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
+
+            return new SheetTreeView<RowData>(
+                new TreeViewState<int>(),
+                headerState,
+                factory,
+                null);
+        }
+
+        private static TreeViewItem<int> BuildRoot(SheetTreeView<RowData> tree)
+        {
+            var method = typeof(SheetTreeView<RowData>).GetMethod(
+                "BuildRoot",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            return (TreeViewItem<int>)method.Invoke(tree, null);
+        }
+
+        private static MultiColumnHeader GetHeader(SheetTreeView<RowData> tree)
+        {
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_multiColumnHeader",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            return (MultiColumnHeader)field.GetValue(tree);
+        }
+
+        private static void InvokeSortingChanged(SheetTreeView<RowData> tree, MultiColumnHeader header)
+        {
+            var method = typeof(SheetTreeView<RowData>).GetMethod(
+                "OnSortingChanged",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(tree, new object[] { header });
+        }
+    }
+}
