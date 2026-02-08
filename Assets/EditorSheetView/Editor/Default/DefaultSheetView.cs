@@ -176,6 +176,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 _sheetViewState.ColumnHeaderState,
                 _columnFactory,
                 _undoHandler);
+            TreeView.VisibleColumnsChanged += OnVisibleColumnsChanged;
             if (_searchFilter != null)
             {
                 TreeView.SetSearchFilter(_searchFilter);
@@ -204,6 +205,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 TreeView.searchString = _searchString;
             }
+        }
+
+        private void OnVisibleColumnsChanged()
+        {
+            SaveState();
         }
 
         private sealed class DefaultSheetUndoContext : ISheetUndoContext<TRowData>

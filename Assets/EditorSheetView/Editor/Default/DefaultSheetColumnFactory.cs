@@ -21,6 +21,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             minWidth = 100.0f,
             maxWidth = 100.0f,
             autoResize = false,
+            allowToggleVisibility = false,
             headerContent = GUIContent.none,
         };
 
@@ -122,7 +123,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 .Select(member => new MultiColumnHeaderState.Column
                 {
                     headerContent = new GUIContent(member.Name),
-                    canSort = true
+                    canSort = true,
+                    allowToggleVisibility = true
                 })
                 .Append(RemoveButtonColumn)
                 .ToArray();

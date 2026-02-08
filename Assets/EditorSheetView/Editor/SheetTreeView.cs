@@ -33,6 +33,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public int RowCount => _rows.Count;
 
         /// <summary>
+        /// 列の表示状態が変更されたときに通知されます。
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// treeView.VisibleColumnsChanged += () => sheetView.SaveState();
+        /// </code>
+        /// </example>
+        public event Action VisibleColumnsChanged;
+
+        /// <summary>
         /// 指定インデックスの行データを取得します。
         /// </summary>
         /// <param name="index">行インデックスです。</param>
@@ -71,6 +81,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoHandler = undoHandler;
 
             multiColumnHeader.sortingChanged += OnSortingChanged;
+            multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
 
             Reload();
         }
@@ -622,6 +633,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             Reload();
             _undoHandler?.CaptureSnapshot();
+        }
+
+        private void OnVisibleColumnsChanged(MultiColumnHeader header)
+        {
+            Reload();
+            VisibleColumnsChanged?.Invoke();
         }
 
         private int GenerateRowId()

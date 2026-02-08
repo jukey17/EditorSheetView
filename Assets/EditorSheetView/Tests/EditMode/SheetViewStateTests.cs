@@ -37,7 +37,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             public TestColumnFactory()
             {
-                _columns = new ISheetColumn[] { new TestColumn() };
+                _columns = new ISheetColumn[] { new TestColumn(), new TestColumn() };
                 _headers = new[]
                 {
                     new MultiColumnHeaderState.Column
@@ -45,6 +45,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                         headerContent = new GUIContent("Id"),
                         canSort = true,
                         width = 120f
+                    },
+                    new MultiColumnHeaderState.Column
+                    {
+                        headerContent = new GUIContent("Name"),
+                        canSort = true,
+                        width = 180f
                     }
                 };
             }
@@ -105,6 +111,33 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
                 Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 42 }));
                 Assert.That(loaded.ColumnHeaderState.columns[0].width, Is.EqualTo(200f));
+            }
+            finally
+            {
+                // NOTE: EditorPrefsへの副作用を残さないように削除します。
+                EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
+                EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
+            }
+        }
+
+        /// <summary>
+        /// 列の表示状態が保存・復元されることを確認します。
+        /// </summary>
+        [Test]
+        public void Load_RestoresVisibleColumns()
+        {
+            var factory = new TestColumnFactory();
+            var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
+
+            try
+            {
+                var state = new SheetViewState<RowData>(factory, uniqueKey);
+                state.ColumnHeaderState.visibleColumns = new[] { 1 };
+                state.Save();
+
+                var loaded = new SheetViewState<RowData>(factory, uniqueKey);
+
+                Assert.That(loaded.ColumnHeaderState.visibleColumns, Is.EqualTo(new[] { 1 }));
             }
             finally
             {
