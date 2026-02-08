@@ -128,41 +128,32 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private static IEnumerable<MemberInfo> ComputeMembers(Type type)
         {
-            // NOTE: 型自体にフィールドを利用対象とする属性が付いている場合はそれを優先します。
-            var fields = GetFields(type);
-            if (fields.Length > 0)
+            // NOTE: 型自体に属性が付いている場合は対象指定を優先します。
+            var classTargetAttribute = type.GetCustomAttribute<SheetColumnTargetAttribute>();
+            if (classTargetAttribute != null)
             {
-                return fields;
+                return GetClassMembers(type, classTargetAttribute);
             }
 
-            // NOTE: 型自体にプロパティを利用対象とする属性が付いている場合はそれを優先します。
-            var properties = GetProperties(type);
-            if (properties.Length > 0)
+            // NOTE: 型自体に属性が付いていない場合はメンバー単位で対象を取得します。
+            return GetTargetMembers(type);
+        }
+
+        private static IEnumerable<MemberInfo> GetClassMembers(Type type, SheetColumnTargetAttribute attribute)
+        {
+            return attribute.TargetType switch
             {
-                return properties;
-            }
-
-            // NOTE: 型自体に属性が付いていない場合はメンバー変数単位で利用対象を探して取得します。２
-            return GetMembers(type);
+                SheetColumnTargetType.Fields => type.GetFields(attribute.BindingFlags),
+                SheetColumnTargetType.Properties => type.GetProperties(attribute.BindingFlags),
+                _ => Enumerable.Empty<MemberInfo>()
+            };
         }
 
-        private static FieldInfo[] GetFields(Type type)
-        {
-            var attr = type.GetCustomAttribute<SheetUseFieldsAttribute>();
-            return attr != null ? type.GetFields(attr.BindingFlags) : Array.Empty<FieldInfo>();
-        }
-
-        private static PropertyInfo[] GetProperties(Type type)
-        {
-            var attr = type.GetCustomAttribute<SheetUsePropertiesAttribute>();
-            return attr != null ? type.GetProperties(attr.BindingFlags) : Array.Empty<PropertyInfo>();
-        }
-
-        private static IEnumerable<MemberInfo> GetMembers(Type type)
+        private static IEnumerable<MemberInfo> GetTargetMembers(Type type)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             return type.GetMembers(flags)
-                .Where(member => member.GetCustomAttribute<SheetUseMemberAttribute>() != null);
+                .Where(member => member.GetCustomAttribute<SheetColumnTargetAttribute>() != null);
         }
 
         private static void ApplyWidthAttribute(MemberInfo member, MultiColumnHeaderState.Column column)

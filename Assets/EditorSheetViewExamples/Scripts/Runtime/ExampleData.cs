@@ -53,31 +53,31 @@ namespace EditorSheetViewExamples.Runtime
     [Serializable]
     public sealed class ExampleData
     {
-        [SerializeField, SheetUseMember, SheetColumnOrder(0), SheetColumnWidth(60.0f, false), SheetReadOnly]
+        [SerializeField, SheetColumnTarget, SheetColumnOrder(0), SheetColumnWidth(60.0f, false), SheetReadOnly]
         private int id;
-        [SerializeField, SheetUseMember, SheetColumnOrder(1), SheetColumnWidth(180.0f)]
+        [SerializeField, SheetColumnTarget, SheetColumnOrder(1), SheetColumnWidth(180.0f)]
         private string key;
-        [SerializeField, SheetUseMember] private bool checkValue;
-        [SerializeField, SheetUseMember] private ExampleEnum enumValue;
-        [SerializeField, SheetUseMember] private ExampleEnumFlags enumFlagsValue;
-        [SerializeField, SheetUseMember] private int intValue;
-        [SerializeField, SheetUseMember, SheetIntSliderParams(0, 10)] private int intSliderValue;
-        [SerializeField, SheetUseMember] private long longValue;
-        [SerializeField, SheetUseMember] private float floatValue;
-        [SerializeField, SheetUseMember, SheetFloatSliderParams(0.0f, 1.0f)] private float floatSliderValue;
-        [SerializeField, SheetUseMember] private double doubleValue;
-        [SerializeField, SheetUseMember] private Vector2 vector2Value;
-        [SerializeField, SheetUseMember] private Vector3 vector3Value;
-        [SerializeField, SheetUseMember] private Vector4 vector4Value;
-        [SerializeField, SheetUseMember] private Vector2Int vector2IntValue;
-        [SerializeField, SheetUseMember] private Vector3Int vector3IntValue;
-        [SerializeField, SheetUseMember] private Rect rectValue;
-        [SerializeField, SheetUseMember] private RectInt rectIntValue;
-        [SerializeField, SheetUseMember] private Bounds boundsValue;
-        [SerializeField, SheetUseMember] private BoundsInt boundsIntValue;
-        [SerializeField, SheetUseMember] private Color colorValue;
-        [SerializeField, SheetUseMember] private Gradient gradientValue;
-        [SerializeField, SheetUseMember] private AnimationCurve curveValue;
+        [SerializeField, SheetColumnTarget] private bool checkValue;
+        [SerializeField, SheetColumnTarget] private ExampleEnum enumValue;
+        [SerializeField, SheetColumnTarget] private ExampleEnumFlags enumFlagsValue;
+        [SerializeField, SheetColumnTarget] private int intValue;
+        [SerializeField, SheetColumnTarget, SheetIntSliderParams(0, 10)] private int intSliderValue;
+        [SerializeField, SheetColumnTarget] private long longValue;
+        [SerializeField, SheetColumnTarget] private float floatValue;
+        [SerializeField, SheetColumnTarget, SheetFloatSliderParams(0.0f, 1.0f)] private float floatSliderValue;
+        [SerializeField, SheetColumnTarget] private double doubleValue;
+        [SerializeField, SheetColumnTarget] private Vector2 vector2Value;
+        [SerializeField, SheetColumnTarget] private Vector3 vector3Value;
+        [SerializeField, SheetColumnTarget] private Vector4 vector4Value;
+        [SerializeField, SheetColumnTarget] private Vector2Int vector2IntValue;
+        [SerializeField, SheetColumnTarget] private Vector3Int vector3IntValue;
+        [SerializeField, SheetColumnTarget] private Rect rectValue;
+        [SerializeField, SheetColumnTarget] private RectInt rectIntValue;
+        [SerializeField, SheetColumnTarget] private Bounds boundsValue;
+        [SerializeField, SheetColumnTarget] private BoundsInt boundsIntValue;
+        [SerializeField, SheetColumnTarget] private Color colorValue;
+        [SerializeField, SheetColumnTarget] private Gradient gradientValue;
+        [SerializeField, SheetColumnTarget] private AnimationCurve curveValue;
 
         /// <summary>
         /// 行IDを取得します。

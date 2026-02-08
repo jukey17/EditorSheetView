@@ -10,7 +10,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
     /// </summary>
     public sealed class DefaultSheetColumnFactoryTests
     {
-        [SheetUseFields]
+        [SheetColumnTarget]
         private sealed class OrderedRowData
         {
             [SheetColumnOrder(1), SheetColumnWidth(200.0f)]
@@ -20,6 +20,29 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public int First;
 
             public int Last;
+        }
+
+        [SheetColumnTarget(SheetColumnTargetType.Properties)]
+        private sealed class PropertyRowData
+        {
+            public int IgnoredField;
+
+            [SheetColumnOrder(1)]
+            public int Second { get; }
+
+            [SheetColumnOrder(0)]
+            public int First { get; }
+        }
+
+        private sealed class MemberTargetRowData
+        {
+            [SheetColumnTarget, SheetColumnOrder(1)]
+            public int Second;
+
+            [SheetColumnTarget, SheetColumnOrder(0)]
+            public int First;
+
+            public int Ignored;
         }
 
         private sealed class FakeCellEditorFactory : ISheetCellEditorFactory
@@ -82,6 +105,38 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             Assert.That(initialColumn.width, Is.EqualTo(200.0f));
             Assert.That(initialColumn.autoResize, Is.True);
+        }
+
+        /// <summary>
+        /// クラス指定時にプロパティが対象になることを確認します。
+        /// </summary>
+        [Test]
+        public void CreateMultiColumnHeaderStateColumns_UsesClassTargetTypeProperties()
+        {
+            DefaultSheetColumnFactory.ClearCache();
+            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+
+            var columns = factory.CreateMultiColumnHeaderStateColumns<PropertyRowData>();
+
+            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(PropertyRowData.First)));
+            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(PropertyRowData.Second)));
+            Assert.That(columns.Length, Is.EqualTo(3));
+        }
+
+        /// <summary>
+        /// メンバー指定時に対象メンバーのみが列になることを確認します。
+        /// </summary>
+        [Test]
+        public void CreateMultiColumnHeaderStateColumns_UsesMemberTargets()
+        {
+            DefaultSheetColumnFactory.ClearCache();
+            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+
+            var columns = factory.CreateMultiColumnHeaderStateColumns<MemberTargetRowData>();
+
+            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.First)));
+            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.Second)));
+            Assert.That(columns.Length, Is.EqualTo(3));
         }
     }
 }
