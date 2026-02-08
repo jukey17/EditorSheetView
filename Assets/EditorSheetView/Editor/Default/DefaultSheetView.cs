@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
@@ -118,19 +119,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoBuffer ??= ScriptableObject.CreateInstance<SheetUndoBuffer>();
             _undoBuffer.hideFlags = HideFlags.HideAndDontSave;
 
+            var undoContext = new DefaultSheetUndoContext(this);
             var undoHandler = new SheetUndoHandler<TRowData>(
                 _undoBuffer,
                 _undoSerializer,
-                () => TreeView?.ToArray() ?? Array.Empty<TRowData>(),
-                () => TreeView?.GetRowIdArray() ?? Array.Empty<int>(),
-                (rows, rowIds) => TreeView?.SetRows(rows, rowIds, false),
-                () => _searchString,
-                SetSearchString,
-                () => TreeView?.GetSortState() ?? (-1, true),
-                (col, asc) => TreeView?.SetSortState(col, asc),
-                () => TreeView?.GetSelectionArray() ?? Array.Empty<int>(),
-                selection => TreeView?.SetSelectionArray(selection),
-                () => TreeView?.Reload(),
+                undoContext,
                 DefaultUndoHistory);
 
             if (_columnFactory is DefaultSheetColumnFactory defaultFactory)
@@ -172,6 +165,54 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             if (TreeView != null)
             {
                 TreeView.searchString = _searchString;
+            }
+        }
+
+        private sealed class DefaultSheetUndoContext : ISheetUndoContext<TRowData>
+        {
+            private readonly DefaultSheetView<TRowData> _owner;
+
+            public DefaultSheetUndoContext(DefaultSheetView<TRowData> owner)
+            {
+                _owner = owner;
+            }
+
+            public SheetUndoState<TRowData> CaptureState()
+            {
+                var treeView = _owner.TreeView;
+                var rows = treeView?.ToArray() ?? Array.Empty<TRowData>();
+                var rowIds = treeView?.GetRowIdArray() ?? Array.Empty<int>();
+                var sort = treeView?.GetSortState() ?? (-1, true);
+                var selection = treeView?.GetSelectionArray() ?? Array.Empty<int>();
+
+                return new SheetUndoState<TRowData>(
+                    new List<TRowData>(rows),
+                    rowIds,
+                    _owner._searchString,
+                    sort.columnIndex,
+                    sort.ascending,
+                    selection);
+            }
+
+            public void ApplyState(SheetUndoState<TRowData> state)
+            {
+                if (state == null)
+                {
+                    return;
+                }
+
+                var treeView = _owner.TreeView;
+                if (treeView == null)
+                {
+                    return;
+                }
+
+                var rowIdList = state.RowIds.Length > 0 ? new List<int>(state.RowIds) : null;
+                treeView.SetRows(state.Rows, rowIdList, false);
+                _owner.SetSearchString(state.SearchString);
+                treeView.SetSortState(state.SortedColumnIndex, state.SortAscending);
+                treeView.Reload();
+                treeView.SetSelectionArray(state.Selection);
             }
         }
     }

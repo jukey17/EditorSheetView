@@ -16,6 +16,30 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public string name;
         }
 
+        private sealed class TestUndoContext : ISheetUndoContext<RowData>
+        {
+            private readonly Func<SheetUndoState<RowData>> _captureState;
+            private readonly Action<SheetUndoState<RowData>> _applyState;
+
+            public TestUndoContext(
+                Func<SheetUndoState<RowData>> captureState,
+                Action<SheetUndoState<RowData>> applyState)
+            {
+                _captureState = captureState;
+                _applyState = applyState;
+            }
+
+            public SheetUndoState<RowData> CaptureState()
+            {
+                return _captureState();
+            }
+
+            public void ApplyState(SheetUndoState<RowData> state)
+            {
+                _applyState(state);
+            }
+        }
+
         [Test]
         public void CaptureSnapshot_AddsHistory()
         {
@@ -85,29 +109,38 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var selection = new[] { 4, 5 };
 
             List<RowData> restoredRows = null;
-            List<int> restoredRowIds = null;
+            int[] restoredRowIds = null;
             string restoredSearch = null;
             (int col, bool asc) restoredSort = default;
             int[] restoredSelection = null;
             var reloadCalled = false;
 
+            var context = new TestUndoContext(
+                () =>
+                {
+                    var rowList = new List<RowData>(rows);
+                    return new SheetUndoState<RowData>(
+                        rowList,
+                        GetRowIds(rows),
+                        search,
+                        sort.col,
+                        sort.asc,
+                        selection);
+                },
+                state =>
+                {
+                    restoredRows = state.Rows;
+                    restoredRowIds = state.RowIds;
+                    restoredSearch = state.SearchString;
+                    restoredSort = (state.SortedColumnIndex, state.SortAscending);
+                    restoredSelection = state.Selection;
+                    reloadCalled = true;
+                });
+
             var handler = new SheetUndoHandler<RowData>(
                 buffer,
                 serializer,
-                () => rows,
-                () => GetRowIds(rows),
-                (list, rowIds) =>
-                {
-                    restoredRows = list;
-                    restoredRowIds = rowIds;
-                },
-                () => search,
-                value => restoredSearch = value,
-                () => sort,
-                (col, asc) => restoredSort = (col, asc),
-                () => selection,
-                value => restoredSelection = value,
-                () => reloadCalled = true,
+                context,
                 maxHistory: 8);
 
             try
@@ -143,19 +176,25 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Func<IReadOnlyList<RowData>> getRows,
             int maxHistory = 8)
         {
+            var context = new TestUndoContext(
+                () =>
+                {
+                    var rows = getRows() ?? Array.Empty<RowData>();
+                    var rowList = new List<RowData>(rows);
+                    return new SheetUndoState<RowData>(
+                        rowList,
+                        GetRowIds(rows),
+                        string.Empty,
+                        -1,
+                        true,
+                        Array.Empty<int>());
+                },
+                _ => { });
+
             return new SheetUndoHandler<RowData>(
                 buffer,
                 serializer,
-                getRows,
-                () => GetRowIds(getRows()),
-                (_, _) => { },
-                () => string.Empty,
-                _ => { },
-                () => (-1, true),
-                (_, _) => { },
-                () => Array.Empty<int>(),
-                _ => { },
-                () => { },
+                context,
                 maxHistory);
         }
 
