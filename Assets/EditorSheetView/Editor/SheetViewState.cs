@@ -4,14 +4,28 @@ using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
+    /// <summary>
+    /// シート表示状態を <see cref="EditorPrefs"/> に保存・復元するための状態管理クラスです。
+    /// </summary>
     public sealed class SheetViewState<TRowData>
     {
+        /// <summary>
+        /// ツリービュー状態を取得します。
+        /// </summary>
         public TreeViewState<int> TreeViewState { get; private set; }
+        /// <summary>
+        /// マルチカラムヘッダー状態を取得します。
+        /// </summary>
         public MultiColumnHeaderState ColumnHeaderState { get; private set; }
 
         private readonly ISheetColumnFactory _columnFactory;
         private readonly string _uniqueKey;
 
+        /// <summary>
+        /// 表示状態管理を初期化します。
+        /// </summary>
+        /// <param name="columnFactory">列生成ファクトリです。</param>
+        /// <param name="uniqueKey">保存キーの接頭辞です。</param>
         public SheetViewState(ISheetColumnFactory columnFactory, string uniqueKey = null)
         {
             _columnFactory = columnFactory;
@@ -19,6 +33,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             Load();
         }
 
+        /// <summary>
+        /// 現在の表示状態を保存します。
+        /// </summary>
         public void Save()
         {
             {
@@ -33,6 +50,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        /// <summary>
+        /// 保存済みの表示状態を読み込みます。
+        /// </summary>
         public void Load()
         {
             {

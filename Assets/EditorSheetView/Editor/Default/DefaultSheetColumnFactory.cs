@@ -9,6 +9,9 @@ using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
+    /// <summary>
+    /// 既定の列定義を生成するファクトリです。
+    /// </summary>
     public sealed class DefaultSheetColumnFactory : ISheetColumnFactory
     {
         private static readonly MultiColumnHeaderState.Column RemoveButtonColumn = new()
@@ -27,6 +30,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetRemoveRowHandler _removeRowHandler;
         private ISheetUndoHandler _undoHandler;
 
+        /// <summary>
+        /// 既定の列ファクトリを初期化します。
+        /// </summary>
+        /// <param name="cellEditorFactory">セルエディタ生成ファクトリです。</param>
+        /// <param name="removeRowHandler">行削除ハンドラです。</param>
+        /// <param name="undoHandler">Undo処理のハンドラです。</param>
         public DefaultSheetColumnFactory(ISheetCellEditorFactory cellEditorFactory,
             ISheetRemoveRowHandler removeRowHandler,
             ISheetUndoHandler undoHandler = null)
@@ -36,14 +45,24 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoHandler = undoHandler;
         }
 
+        /// <summary>
+        /// Undo処理のハンドラを設定します。
+        /// </summary>
+        /// <param name="undoHandler">Undo処理のハンドラです。</param>
         public void SetUndoHandler(ISheetUndoHandler undoHandler)
         {
             _undoHandler = undoHandler;
         }
 
+        /// <summary>
+        /// ツリービュー表示用の列実装を生成します。
+        /// </summary>
+        /// <typeparam name="TRowData">行データ型です。</typeparam>
+        /// <returns>生成した列配列を返却します。</returns>
         public ISheetColumn[] CreateTreeViewColumns<TRowData>()
         {
             var type = typeof(TRowData);
+            // NOTE: 明示的なフィールド指定がある場合はフィールド列を優先します。
             var fields = GetFields(type)
                 .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler))
                 .Cast<ISheetColumn>()
@@ -56,6 +75,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return result;
             }
 
+            // NOTE: 明示的なプロパティ指定がある場合はプロパティ列を優先します。
             var properties = GetProperties(type)
                 .Select(property =>
                     new SheetPropertyColumn(property, _cellEditorFactory.Create(property), _undoHandler))
@@ -86,10 +106,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 }
             }
 
+            // NOTE: 末尾に削除ボタン列を追加します。
             columns.Add(new SheetRemoveButtonColumn(_removeRowHandler));
             return columns.ToArray();
         }
 
+        /// <summary>
+        /// ヘッダー表示用の列定義を生成します。
+        /// </summary>
+        /// <typeparam name="TRowData">行データ型です。</typeparam>
+        /// <returns>生成したヘッダー列定義配列を返却します。</returns>
         public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
         {
             return GetCachedMembers<TRowData>()
@@ -151,6 +177,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 .Where(member => member.GetCustomAttribute<SheetUseMemberAttribute>() != null);
         }
 
+        /// <summary>
+        /// メンバーキャッシュをクリアします。
+        /// </summary>
         public static void ClearCache()
         {
             MemberCache.Clear();

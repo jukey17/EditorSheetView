@@ -7,18 +7,33 @@ using UnityEngine.Assertions;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
+    /// <summary>
+    /// 既定のセルエディタ生成ルールを提供するファクトリです。
+    /// </summary>
     public sealed class DefaultSheetCellEditorFactory : ISheetCellEditorFactory
     {
         private readonly Dictionary<MemberInfo, Func<ISheetCellEditor>> _memberEditorCreators = new();
         private readonly TypedSheetCellEditorFactory _typedFactory = new();
 
+        /// <summary>
+        /// 型別ファクトリを取得します。
+        /// </summary>
         public TypedSheetCellEditorFactory TypedFactory => _typedFactory;
 
+        /// <summary>
+        /// 既定エディタ登録を行い初期化します。
+        /// </summary>
         public DefaultSheetCellEditorFactory()
         {
             RegisterDefaults(_typedFactory);
         }
 
+        /// <summary>
+        /// 指定メンバーに対応するセルエディタを生成します。
+        /// </summary>
+        /// <param name="member">対象メンバー情報です。</param>
+        /// <returns>生成したセルエディタを返却します。</returns>
+        /// <exception cref="NotSupportedException">未対応のメンバー型です。</exception>
         public ISheetCellEditor Create(MemberInfo member)
         {
             Assert.IsNotNull(member);
@@ -28,6 +43,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return cachedCreator();
             }
 
+            // NOTE: メンバーごとに生成ルールをキャッシュします。
             var creator = CreateCreator(member);
             _memberEditorCreators[member] = creator;
             return creator();

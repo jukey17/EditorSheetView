@@ -5,6 +5,9 @@ using UnityUndo = UnityEditor.Undo;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
 {
+    /// <summary>
+    /// Undoスナップショットの記録と適用を管理するハンドラです。
+    /// </summary>
     public sealed class SheetUndoHandler<TRowData> : ISheetUndoHandler
     {
         private readonly SheetUndoBuffer _buffer;
@@ -13,8 +16,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         private readonly int _maxHistory;
         private bool _isApplyingUndo;
 
+        /// <summary>
+        /// Undo適用中かどうかを取得します。
+        /// </summary>
         public bool IsApplyingUndo => _isApplyingUndo;
 
+        /// <summary>
+        /// Undoハンドラを初期化します。
+        /// </summary>
+        /// <param name="buffer">スナップショットバッファです。</param>
+        /// <param name="serializer">Undoシリアライザです。</param>
+        /// <param name="context">Undoコンテキストです。</param>
+        /// <param name="maxHistory">保持する履歴数です。</param>
         public SheetUndoHandler(
             SheetUndoBuffer buffer,
             ISheetUndoSerializer<TRowData> serializer,
@@ -29,6 +42,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
             UnityUndo.undoRedoPerformed += ApplySnapshot;
         }
 
+        /// <summary>
+        /// Undo記録を開始します。
+        /// </summary>
+        /// <param name="actionName">記録名です。</param>
         public void Record(string actionName)
         {
             if (_isApplyingUndo || _buffer == null)
@@ -39,6 +56,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
             UnityUndo.RecordObject(_buffer, actionName);
         }
 
+        /// <summary>
+        /// 現在の状態をUndoスナップショットとして記録します。
+        /// </summary>
         public void CaptureSnapshot()
         {
             if (_isApplyingUndo || _buffer == null || _serializer == null || _context == null)
@@ -52,11 +72,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
                 return;
             }
 
+            // NOTE: Undo適用中の再記録を避けます。
             PushSnapshot(snapshot);
             _buffer.Revision++;
             EditorUtility.SetDirty(_buffer);
         }
 
+        /// <summary>
+        /// 現在のUndoスナップショットを適用します。
+        /// </summary>
         public void ApplySnapshot()
         {
             if (_buffer == null || _serializer == null || _context == null)
@@ -149,6 +173,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
                 _buffer.Head = _maxHistory - 1;
             }
 
+            // NOTE: リングバッファとして上書きし、履歴上限を維持します。
             var nextHead = (_buffer.Head + 1) % _maxHistory;
             snapshots[nextHead] = snapshot;
             _buffer.Head = nextHead;

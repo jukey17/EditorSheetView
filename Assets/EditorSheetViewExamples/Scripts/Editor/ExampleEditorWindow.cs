@@ -6,6 +6,9 @@ using UnityEngine;
 
 namespace EditorSheetViewExamples.Editor
 {
+    /// <summary>
+    /// <see cref="ExampleData"/> を編集するサンプル用ウィンドウです。
+    /// </summary>
     public sealed class ExampleEditorWindow : EditorWindow, ISheetRowDataFactory<ExampleData>
     {
         private const string PathPrefsKey = nameof(ExampleEditorWindow) + nameof(PathPrefsKey);
@@ -19,6 +22,10 @@ namespace EditorSheetViewExamples.Editor
             GetWindow<ExampleEditorWindow>("Example Editor Window");
         }
 
+        /// <summary>
+        /// 既定の行データを生成します。
+        /// </summary>
+        /// <returns>生成した行データを返却します。</returns>
         public ExampleData CreateDefault()
         {
             var curve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(1, 1))

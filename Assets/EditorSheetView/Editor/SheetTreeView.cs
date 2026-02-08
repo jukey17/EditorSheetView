@@ -7,8 +7,15 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
+    /// <summary>
+    /// 行データを表形式で表示・編集するための <see cref="TreeView{T}"/> 実装です。
+    /// </summary>
     public sealed class SheetTreeView<TRowData> : TreeView<int>
     {
+        /// <summary>
+        /// 現在の行データを配列化して取得します。
+        /// </summary>
+        /// <returns>行データ配列を返却します。</returns>
         public TRowData[] ToArray()
         {
             var result = new TRowData[_rows.Count];
@@ -20,8 +27,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return result;
         }
 
+        /// <summary>
+        /// 現在の行数を取得します。
+        /// </summary>
         public int RowCount => _rows.Count;
 
+        /// <summary>
+        /// 指定インデックスの行データを取得します。
+        /// </summary>
+        /// <param name="index">行インデックスです。</param>
+        /// <returns>行データを返却します。</returns>
         public TRowData GetRow(int index)
         {
             return _rows[index].Data;
@@ -37,6 +52,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private Func<TRowData, string> _searchTextProvider;
         private int _nextRowId;
 
+        /// <summary>
+        /// ツリービューを初期化します。
+        /// </summary>
+        /// <param name="treeViewState">ツリービュー状態です。</param>
+        /// <param name="multiColumnHeaderState">ヘッダー状態です。</param>
+        /// <param name="columnFactory">列生成ファクトリです。</param>
+        /// <param name="undoHandler">Undo処理のハンドラです。</param>
         public SheetTreeView(
             TreeViewState<int> treeViewState,
             MultiColumnHeaderState multiColumnHeaderState,
@@ -53,6 +75,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             Reload();
         }
 
+        /// <summary>
+        /// 行データを1件追加します。
+        /// </summary>
+        /// <param name="row">追加する行データです。</param>
+        /// <param name="reload">追加後に再読み込みするかどうかです。</param>
         public void AddRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Add Row");
@@ -65,6 +92,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoHandler?.CaptureSnapshot();
         }
 
+        /// <summary>
+        /// 行データを複数件追加します。
+        /// </summary>
+        /// <param name="rows">追加する行データ列挙です。</param>
+        /// <param name="reload">追加後に再読み込みするかどうかです。</param>
         public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
         {
             _undoHandler?.Record("Add Rows");
@@ -84,6 +116,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoHandler?.CaptureSnapshot();
         }
 
+        /// <summary>
+        /// 指定行データを削除します。
+        /// </summary>
+        /// <param name="row">削除する行データです。</param>
+        /// <param name="reload">削除後に再読み込みするかどうかです。</param>
         public void RemoveRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Remove Row");
@@ -106,6 +143,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _undoHandler?.CaptureSnapshot();
         }
 
+        /// <summary>
+        /// 選択中の行を削除して削除件数を返却します。
+        /// </summary>
+        /// <param name="reload">削除後に再読み込みするかどうかです。</param>
+        /// <returns>削除した行数を返却します。</returns>
         public int RemoveSelectedRows(bool reload = true)
         {
             var selection = GetSelection();
@@ -135,6 +177,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             indicesToRemove.Sort();
 
             var removedCount = 0;
+            // NOTE: 削除時のインデックスずれを防ぐため後ろから削除します。
             for (var i = indicesToRemove.Count - 1; i >= 0; i--)
             {
                 _rows.RemoveAt(indicesToRemove[i]);
@@ -155,6 +198,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return removedCount;
         }
 
+        /// <summary>
+        /// すべての行を削除します。
+        /// </summary>
+        /// <param name="reload">削除後に再読み込みするかどうかです。</param>
         public void ClearRows(bool reload = true)
         {
             var hadRows = _rows.Count > 0;
@@ -175,16 +222,27 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        /// <summary>
+        /// 検索文字列に対する行フィルタを設定します。
+        /// </summary>
+        /// <param name="filter">行フィルタです。</param>
         public void SetSearchFilter(Func<TRowData, string, bool> filter)
         {
             _searchFilter = filter;
         }
 
+        /// <summary>
+        /// 行から検索対象文字列を生成するプロバイダを設定します。
+        /// </summary>
+        /// <param name="provider">検索文字列生成処理です。</param>
         public void SetSearchTextProvider(Func<TRowData, string> provider)
         {
             _searchTextProvider = provider;
         }
 
+        /// <summary>
+        /// 高さ拡張付きでビューを描画します。
+        /// </summary>
         public void DrawExpand()
         {
             var rect = EditorGUILayout.GetControlRect(
@@ -194,6 +252,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             OnGUI(rect);
         }
 
+        /// <summary>
+        /// 行データを置き換えます。
+        /// </summary>
+        /// <param name="rows">置き換える行データ一覧です。</param>
+        /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
         public void SetRows(List<TRowData> rows, bool reload = true)
         {
             _rows.Clear();
@@ -211,6 +274,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        /// <summary>
+        /// 現在のソート状態を取得します。
+        /// </summary>
+        /// <returns>列インデックスと昇順フラグを返却します。</returns>
         public (int columnIndex, bool ascending) GetSortState()
         {
             var index = _multiColumnHeader.sortedColumnIndex;
@@ -222,8 +289,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return (index, _multiColumnHeader.IsSortedAscending(index));
         }
 
+        /// <summary>
+        /// ソート状態を設定します。
+        /// </summary>
+        /// <param name="columnIndex">対象列インデックスです。</param>
+        /// <param name="ascending">昇順かどうかです。</param>
         public void SetSortState(int columnIndex, bool ascending)
         {
+            // NOTE: sortingChangedの再入を抑止します。
             _suppressSortingChanged = true;
             try
             {
@@ -241,6 +314,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        /// <summary>
+        /// 選択中の行IDを配列で取得します。
+        /// </summary>
+        /// <returns>行ID配列を返却します。</returns>
         public int[] GetSelectionArray()
         {
             var selection = GetSelection();
@@ -258,6 +335,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return result;
         }
 
+        /// <summary>
+        /// 選択中の行IDを配列で設定します。
+        /// </summary>
+        /// <param name="selection">選択する行ID配列です。</param>
         public void SetSelectionArray(int[] selection)
         {
             if (selection == null || selection.Length == 0)
@@ -269,6 +350,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             SetSelection(new List<int>(selection), TreeViewSelectionOptions.None);
         }
 
+        /// <summary>
+        /// 行データと行IDを指定して置き換えます。
+        /// </summary>
+        /// <param name="rows">置き換える行データ一覧です。</param>
+        /// <param name="rowIds">行ID一覧です。</param>
+        /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
         public void SetRows(List<TRowData> rows, List<int> rowIds, bool reload = true)
         {
             _rows.Clear();
@@ -296,6 +383,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                         Debug.LogWarning("Row id count does not match row count. Generating new ids.");
                     }
 
+                    // NOTE: 行IDが不整合な場合は再生成して整合性を保ちます。
                     foreach (var row in rows)
                     {
                         _rows.Add(new RowEntry(row, GenerateRowId()));
@@ -309,6 +397,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
         }
 
+        /// <summary>
+        /// 現在の行IDを配列で取得します。
+        /// </summary>
+        /// <returns>行ID配列を返却します。</returns>
         public int[] GetRowIdArray()
         {
             var result = new int[_rows.Count];
@@ -324,6 +416,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             var root = new TreeViewItem<int>(0, -1, "root");
 
+            // NOTE: 行IDからインデックスを引けるように辞書を更新します。
             BuildIdLookup();
 
             var items = new List<TreeViewItem<int>>(_rows.Count);
@@ -332,6 +425,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 var rowId = _rows[i].Id;
                 if (!_idLookup.TryGetValue(rowId, out var primaryIndex) || primaryIndex != i)
                 {
+                    // NOTE: 重複IDの2件目以降は表示対象外とします。
                     continue;
                 }
 
@@ -341,6 +435,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 {
                     if (_searchFilter != null)
                     {
+                        // NOTE: 既定検索より優先するフィルタを適用します。
                         if (!_searchFilter(row, searchString))
                         {
                             continue;
@@ -399,6 +494,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             _undoHandler?.Record("Duplicate");
             var original = _rows[index].Data;
+            // NOTE: 参照共有を避けるためJSON経由で複製します。
             var json = JsonUtility.ToJson(original);
             var copy = JsonUtility.FromJson<TRowData>(json);
             _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
@@ -436,6 +532,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var column = _columns[sortedColumnIndex];
             var ascending = header.IsSortedAscending(sortedColumnIndex);
 
+            // NOTE: 列ごとの比較規則に従って並び替えます。
             _rows.Sort((a, b) =>
             {
                 var result = column.Compare(a.Data, b.Data);
@@ -469,6 +566,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     continue;
                 }
 
+                // WARN: 重複IDは表示や選択の整合性が崩れるため警告します。
                 Debug.LogError($"Duplicate row id detected: {id}");
             }
         }

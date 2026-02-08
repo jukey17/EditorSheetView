@@ -6,6 +6,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="SheetFieldColumn"/> と <see cref="SheetPropertyColumn"/> の挙動を検証するテストです。
+    /// </summary>
     public sealed class SheetColumnsTests
     {
         private sealed class RowData
@@ -53,6 +56,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        /// <summary>
+        /// フィールド列が値更新とUndo記録を行うことを確認します。
+        /// </summary>
         [Test]
         public void SheetFieldColumn_DrawCell_UpdatesValueAndUndo()
         {
@@ -68,6 +74,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(undo.SnapshotCount, Is.EqualTo(1));
         }
 
+        /// <summary>
+        /// プロパティ列が値更新とUndo記録を行うことを確認します。
+        /// </summary>
         [Test]
         public void SheetPropertyColumn_DrawCell_UpdatesValueAndUndo()
         {
@@ -83,6 +92,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(undo.SnapshotCount, Is.EqualTo(1));
         }
 
+        /// <summary>
+        /// 比較対象に<c>null</c>が含まれる場合でも例外にならないことを確認します。
+        /// </summary>
         [Test]
         public void SheetFieldColumn_Compare_HandlesNull()
         {

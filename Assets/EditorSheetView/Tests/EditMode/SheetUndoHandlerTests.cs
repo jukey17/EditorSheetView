@@ -7,6 +7,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="SheetUndoHandler{TRowData}"/> の履歴管理を検証するテストです。
+    /// </summary>
     public sealed class SheetUndoHandlerTests
     {
         [Serializable]
@@ -40,6 +43,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        /// <summary>
+        /// スナップショットが履歴として追加されることを確認します。
+        /// </summary>
         [Test]
         public void CaptureSnapshot_AddsHistory()
         {
@@ -60,11 +66,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
             finally
             {
+                // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
                 Undo.undoRedoPerformed -= handler.ApplySnapshot;
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }
 
+        /// <summary>
+        /// 履歴上限を超えた場合にリングバッファとして保持されることを確認します。
+        /// </summary>
         [Test]
         public void CaptureSnapshot_RespectsMaxHistory()
         {
@@ -93,11 +103,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
             finally
             {
+                // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
                 Undo.undoRedoPerformed -= handler.ApplySnapshot;
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }
 
+        /// <summary>
+        /// 保存された状態がUndo適用時に復元されることを確認します。
+        /// </summary>
         [Test]
         public void ApplySnapshot_RestoresState()
         {
@@ -165,6 +179,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
             finally
             {
+                // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
                 Undo.undoRedoPerformed -= handler.ApplySnapshot;
                 UnityEngine.Object.DestroyImmediate(buffer);
             }

@@ -4,10 +4,19 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace EditorSheetViewExamples.Editor
 {
+    /// <summary>
+    /// <see cref="ExampleDataList"/> 形式でUndo用のスナップショットを扱うシリアライザです。
+    /// </summary>
     public sealed class ExampleDataUndoSerializer : ISheetUndoSerializer<ExampleData>
     {
+        /// <summary>
+        /// 行データをJSON文字列に変換します。
+        /// </summary>
+        /// <param name="rows">行データ一覧です。</param>
+        /// <returns>JSON文字列を返却します。</returns>
         public string Serialize(IReadOnlyList<ExampleData> rows)
         {
+            // NOTE: ExampleDataListが配列を前提としているため詰め替えます。
             var array = rows == null ? new ExampleData[0] : new ExampleData[rows.Count];
             if (rows != null)
             {
@@ -21,6 +30,11 @@ namespace EditorSheetViewExamples.Editor
             return list.ToJson();
         }
 
+        /// <summary>
+        /// JSON文字列から行データを復元します。
+        /// </summary>
+        /// <param name="snapshot">JSON文字列です。</param>
+        /// <returns>復元した行データ一覧を返却します。</returns>
         public List<ExampleData> Deserialize(string snapshot)
         {
             if (string.IsNullOrEmpty(snapshot))

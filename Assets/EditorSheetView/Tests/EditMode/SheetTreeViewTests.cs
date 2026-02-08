@@ -8,6 +8,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="SheetTreeView{TRowData}"/> の行操作・検索・ソートを検証するテストです。
+    /// </summary>
     public sealed class SheetTreeViewTests
     {
         private sealed class RowData
@@ -70,6 +73,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        /// <summary>
+        /// 行の追加・削除・全削除が反映されることを確認します。
+        /// </summary>
         [Test]
         public void AddRemoveClear_ModifiesRows()
         {
@@ -87,6 +93,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.RowCount, Is.EqualTo(0));
         }
 
+        /// <summary>
+        /// 選択中の行が削除対象になることを確認します。
+        /// </summary>
         [Test]
         public void RemoveSelectedRows_RemovesSelection()
         {
@@ -106,6 +115,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.GetRow(1).Id, Is.EqualTo(30));
         }
 
+        /// <summary>
+        /// カスタム検索フィルタが優先されることを確認します。
+        /// </summary>
         [Test]
         public void SearchFilter_UsesCustomPredicate()
         {
@@ -120,6 +132,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(root.children, Has.Count.EqualTo(1));
         }
 
+        /// <summary>
+        /// 検索対象文字列の生成処理が反映されることを確認します。
+        /// </summary>
         [Test]
         public void SearchTextProvider_UsesProvidedText()
         {
@@ -134,6 +149,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(root.children, Has.Count.EqualTo(2));
         }
 
+        /// <summary>
+        /// 列の比較規則に従って並び替えが行われることを確認します。
+        /// </summary>
         [Test]
         public void Sorting_OrdersRowsUsingColumnCompare()
         {
@@ -167,6 +185,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
         private static TreeViewItem<int> BuildRoot(SheetTreeView<RowData> tree)
         {
+            // NOTE: 非公開メソッドを検証対象にするためリフレクションを使います。
             var method = typeof(SheetTreeView<RowData>).GetMethod(
                 "BuildRoot",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -175,6 +194,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
         private static MultiColumnHeader GetHeader(SheetTreeView<RowData> tree)
         {
+            // NOTE: 非公開フィールドにアクセスするためリフレクションを使います。
             var field = typeof(SheetTreeView<RowData>).GetField(
                 "_multiColumnHeader",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -183,6 +203,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
         private static void InvokeSortingChanged(SheetTreeView<RowData> tree, MultiColumnHeader header)
         {
+            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
             var method = typeof(SheetTreeView<RowData>).GetMethod(
                 "OnSortingChanged",
                 BindingFlags.Instance | BindingFlags.NonPublic);

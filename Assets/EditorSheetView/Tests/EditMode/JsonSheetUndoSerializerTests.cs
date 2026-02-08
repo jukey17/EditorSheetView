@@ -5,6 +5,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="JsonSheetUndoSerializer{TRowData}"/> の挙動を確認するテストです。
+    /// </summary>
     public sealed class JsonSheetUndoSerializerTests
     {
         [Serializable]
@@ -14,6 +17,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public string name;
         }
 
+        /// <summary>
+        /// <c>null</c> 行一覧が空リストとして復元されることを確認します。
+        /// </summary>
         [Test]
         public void Serialize_NullRows_DeserializesToEmptyList()
         {
@@ -26,6 +32,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(rows, Is.Empty);
         }
 
+        /// <summary>
+        /// シリアライズとデシリアライズで内容が維持されることを確認します。
+        /// </summary>
         [Test]
         public void Serialize_Deserialize_RoundTripsData()
         {

@@ -8,6 +8,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="SheetViewState{TRowData}"/> の保存・復元を検証するテストです。
+    /// </summary>
     public sealed class SheetViewStateTests
     {
         private sealed class RowData
@@ -57,6 +60,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        /// <summary>
+        /// 保存時にキーが書き込まれることを確認します。
+        /// </summary>
         [Test]
         public void Save_WritesEditorPrefsKeys()
         {
@@ -73,11 +79,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
             finally
             {
+                // NOTE: EditorPrefsへの副作用を残さないように削除します。
                 EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
                 EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
             }
         }
 
+        /// <summary>
+        /// 保存済みの状態が読み戻されることを確認します。
+        /// </summary>
         [Test]
         public void Load_RestoresTreeViewState()
         {
@@ -98,6 +108,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
             finally
             {
+                // NOTE: EditorPrefsへの副作用を残さないように削除します。
                 EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
                 EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
             }

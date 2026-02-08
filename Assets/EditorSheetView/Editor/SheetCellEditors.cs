@@ -4,8 +4,18 @@ using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
+    /// <summary>
+    /// bool値セルを <see cref="EditorGUI.Toggle(Rect,bool)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class ToggleCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (bool)current;
@@ -22,8 +32,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// int値セルを <see cref="EditorGUI.IntField(Rect,int)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class IntCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (int)current;
@@ -40,8 +60,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// long値セルを <see cref="EditorGUI.LongField(Rect,long)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class LongCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (long)current;
@@ -58,8 +88,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// float値セルを <see cref="EditorGUI.FloatField(Rect,float)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class FloatCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (float)current;
@@ -76,8 +116,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// double値セルを <see cref="EditorGUI.DoubleField(Rect,double)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class DoubleCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (double)current;
@@ -94,8 +144,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Vector2値セルを <see cref="EditorGUI.Vector2Field(Rect,GUIContent,Vector2)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class Vector2CellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Vector2)current;
@@ -112,8 +172,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Vector3値セルを <see cref="EditorGUI.Vector3Field(Rect,GUIContent,Vector3)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class Vector3CellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Vector3)current;
@@ -130,8 +200,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Vector4値セルを <see cref="EditorGUI.Vector4Field(Rect,GUIContent,Vector4)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class Vector4CellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Vector4)current;
@@ -148,8 +228,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Vector2Int値セルを <see cref="EditorGUI.Vector2IntField(Rect,GUIContent,Vector2Int)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class Vector2IntCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Vector2Int)current;
@@ -166,8 +256,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Vector3Int値セルを <see cref="EditorGUI.Vector3IntField(Rect,GUIContent,Vector3Int)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class Vector3IntCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Vector3Int)current;
@@ -184,17 +284,32 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// 指定範囲のint値セルを <see cref="EditorGUI.IntSlider(Rect,int,int,int)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class IntSliderCellEditor : ISheetCellEditor
     {
         private readonly int _min;
         private readonly int _max;
 
+        /// <summary>
+        /// スライダーの最小値と最大値を指定して初期化します。
+        /// </summary>
+        /// <param name="min">最小値です。</param>
+        /// <param name="max">最大値です。</param>
         public IntSliderCellEditor(int min, int max)
         {
             _min = min;
             _max = max;
         }
 
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (int)current;
@@ -211,17 +326,32 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// 指定範囲のfloat値セルを <see cref="EditorGUI.Slider(Rect,float,float,float)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class FloatSliderCellEditor : ISheetCellEditor
     {
         private readonly float _min;
         private readonly float _max;
 
+        /// <summary>
+        /// スライダーの最小値と最大値を指定して初期化します。
+        /// </summary>
+        /// <param name="min">最小値です。</param>
+        /// <param name="max">最大値です。</param>
         public FloatSliderCellEditor(float min, float max)
         {
             _min = min;
             _max = max;
         }
 
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (float)current;
@@ -238,8 +368,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Rect値セルを <see cref="EditorGUI.RectField(Rect,Rect)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class RectCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Rect)current;
@@ -256,8 +396,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// RectInt値セルを <see cref="EditorGUI.RectIntField(Rect,RectInt)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class RectIntCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (RectInt)current;
@@ -274,8 +424,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Bounds値セルを <see cref="EditorGUI.BoundsField(Rect,Bounds)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class BoundsCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Bounds)current;
@@ -292,8 +452,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// BoundsInt値セルを <see cref="EditorGUI.BoundsIntField(Rect,BoundsInt)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class BoundsIntCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (BoundsInt)current;
@@ -310,8 +480,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Color値セルを <see cref="EditorGUI.ColorField(Rect,Color)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class ColorCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Color)current;
@@ -328,8 +508,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// Gradient値セルを <see cref="EditorGUI.GradientField(Rect,Gradient)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class GradientCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Gradient)current;
@@ -346,8 +536,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// AnimationCurve値セルを <see cref="EditorGUI.CurveField(Rect,AnimationCurve)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class CurveCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (AnimationCurve)current;
@@ -364,8 +564,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// string値セルを <see cref="EditorGUI.TextField(Rect,string)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class TextCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (string)current;
@@ -382,8 +592,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// enum値セルを <see cref="EditorGUI.EnumPopup(Rect,Enum)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class EnumCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Enum)current;
@@ -400,8 +620,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 
+    /// <summary>
+    /// enumフラグ値セルを <see cref="EditorGUI.EnumFlagsField(Rect,Enum)"/> で編集するセルエディタです。
+    /// </summary>
     public sealed class EnumFlagsCellEditor : ISheetCellEditor
     {
+        /// <summary>
+        /// セル編集を試行し、変更があれば次の値を返却します。
+        /// </summary>
+        /// <param name="rect">描画対象の矩形です。</param>
+        /// <param name="current">現在のセル値です。</param>
+        /// <param name="next">編集後のセル値です。</param>
+        /// <returns>変更があった場合はtrueを返却します。</returns>
         public bool TryEdit(Rect rect, object current, out object next)
         {
             var currentValue = (Enum)current;

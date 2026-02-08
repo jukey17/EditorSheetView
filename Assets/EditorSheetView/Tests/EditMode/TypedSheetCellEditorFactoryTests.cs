@@ -5,6 +5,9 @@ using Jukey17Games.Utilities.EditorSheetView.Editor;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
+    /// <summary>
+    /// <see cref="TypedSheetCellEditorFactory"/> の登録・解除と生成を検証するテストです。
+    /// </summary>
     public sealed class TypedSheetCellEditorFactoryTests
     {
         private sealed class DummyRow
@@ -29,6 +32,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        /// <summary>
+        /// 登録済みクリエータが使用されることを確認します。
+        /// </summary>
         [Test]
         public void Create_UsesRegisteredFactory()
         {
@@ -42,6 +48,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(((TestEditor)editor).Id, Is.EqualTo("int"));
         }
 
+        /// <summary>
+        /// メンバー情報がクリエータに渡されることを確認します。
+        /// </summary>
         [Test]
         public void Create_PassesMemberToCreator()
         {
@@ -59,6 +68,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(captured, Is.EqualTo(memberInfo));
         }
 
+        /// <summary>
+        /// 解除後は取得できないことを確認します。
+        /// </summary>
         [Test]
         public void Unregister_RemovesCreator()
         {
@@ -72,6 +84,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(exists, Is.False);
         }
 
+        /// <summary>
+        /// 未登録の型で例外が発生することを確認します。
+        /// </summary>
         [Test]
         public void Create_ThrowsWhenMissing()
         {
