@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using EditorSheetViewExamples.Runtime;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
 using UnityEditor;
@@ -90,7 +90,7 @@ namespace EditorSheetViewExamples.Editor
 
         private void OnEnable()
         {
-            _sheetView ??= new DefaultSheetView<ExampleData>(this);
+            _sheetView ??= new DefaultSheetView<ExampleData>(this, new ExampleDataRowDataCloner());
             _sheetView.SetUndoSerializer(new ExampleDataUndoSerializer());
             _sheetView.SetSearchTextProvider(row =>
                 $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
@@ -132,3 +132,4 @@ namespace EditorSheetViewExamples.Editor
         }
     }
 }
+

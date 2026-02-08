@@ -73,6 +73,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        private sealed class TestRowDataCloner : ISheetRowDataCloner<RowData>
+        {
+            public int CalledCount { get; private set; }
+
+            public RowData Clone(RowData source)
+            {
+                CalledCount++;
+                return new RowData
+                {
+                    Id = source.Id,
+                    Name = source.Name
+                };
+            }
+        }
+
         /// <summary>
         /// 行の追加・削除・全削除が反映されることを確認します。
         /// </summary>
@@ -188,7 +203,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.GetRow(1).Id, Is.EqualTo(2));
         }
 
-        private static SheetTreeView<RowData> CreateTreeView()
+        /// <summary>
+        /// 複製処理が注入されたものが利用されることを確認します。
+        /// </summary>
+        [Test]
+        public void DuplicateRow_UsesRowDataCloner()
+        {
+            var cloner = new TestRowDataCloner();
+            var tree = CreateTreeView(cloner);
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+
+            var rowId = tree.GetRowIdArray()[0];
+            InvokeDuplicateRow(tree, rowId);
+
+            Assert.That(cloner.CalledCount, Is.EqualTo(1));
+            Assert.That(tree.RowCount, Is.EqualTo(2));
+            Assert.That(tree.GetRow(1).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRow(1), Is.Not.SameAs(tree.GetRow(0)));
+        }
+
+        private static SheetTreeView<RowData> CreateTreeView(ISheetRowDataCloner<RowData> rowDataCloner = null)
         {
             var columns = new ISheetColumn[]
             {
@@ -201,7 +235,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 new TreeViewState<int>(),
                 headerState,
                 factory,
-                null);
+                null,
+                rowDataCloner);
         }
 
         private static TreeViewItem<int> BuildRoot(SheetTreeView<RowData> tree)
@@ -230,5 +265,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             method.Invoke(tree, new object[] { header });
         }
+
+        private static void InvokeDuplicateRow(SheetTreeView<RowData> tree, int id)
+        {
+            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
+            var method = typeof(SheetTreeView<RowData>).GetMethod(
+                "DuplicateRow",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(tree, new object[] { id });
+        }
     }
 }
+
+

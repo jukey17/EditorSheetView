@@ -22,6 +22,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetRowDataFactory<TRowData> _rowDataFactory;
         private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
+        private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
         private string _searchString = "";
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
@@ -33,10 +34,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// 既定構成のシートビューを初期化します。
         /// </summary>
         /// <param name="rowDataFactory">行データ生成ファクトリです。</param>
+        /// <param name="rowDataCloner">行の複製処理です。</param>
         /// <param name="uniqueKey">状態保存に使う一意キーです。</param>
-        public DefaultSheetView(ISheetRowDataFactory<TRowData> rowDataFactory, string uniqueKey = null)
+        public DefaultSheetView(
+            ISheetRowDataFactory<TRowData> rowDataFactory,
+            ISheetRowDataCloner<TRowData> rowDataCloner = null,
+            string uniqueKey = null)
         {
             _rowDataFactory = rowDataFactory;
+            _rowDataCloner = rowDataCloner ?? new JsonSheetRowDataCloner<TRowData>();
             var drawerFactory = new DefaultSheetCellEditorFactory();
             _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
 
@@ -175,7 +181,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 _sheetViewState.TreeViewState,
                 _sheetViewState.ColumnHeaderState,
                 _columnFactory,
-                _undoHandler);
+                _undoHandler,
+                _rowDataCloner);
             TreeView.VisibleColumnsChanged += OnVisibleColumnsChanged;
             if (_searchFilter != null)
             {
@@ -263,3 +270,5 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 }
+
+

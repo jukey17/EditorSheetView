@@ -56,6 +56,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly Dictionary<int, int> _idLookup = new();
         private readonly ISheetColumn[] _columns;
         private readonly ISheetUndoHandler _undoHandler;
+        private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
         private readonly MultiColumnHeader _multiColumnHeader;
         private bool _suppressSortingChanged;
         private Func<TRowData, string, bool> _searchFilter;
@@ -69,16 +70,19 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="multiColumnHeaderState">ヘッダー状態です。</param>
         /// <param name="columnFactory">列生成ファクトリです。</param>
         /// <param name="undoHandler">Undo処理のハンドラです。</param>
+        /// <param name="rowDataCloner">行の複製処理です。</param>
         public SheetTreeView(
             TreeViewState<int> treeViewState,
             MultiColumnHeaderState multiColumnHeaderState,
             ISheetColumnFactory columnFactory,
-            ISheetUndoHandler undoHandler)
+            ISheetUndoHandler undoHandler,
+            ISheetRowDataCloner<TRowData> rowDataCloner)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _multiColumnHeader = multiColumnHeader;
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
+            _rowDataCloner = rowDataCloner;
 
             multiColumnHeader.sortingChanged += OnSortingChanged;
             multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
@@ -532,7 +536,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
 
             _undoHandler?.Record("Duplicate");
-            var copy = CloneRow(_rows[index].Data);
+            var copy = _rowDataCloner.Clone(_rows[index].Data);
             _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
             Reload();
             _undoHandler?.CaptureSnapshot();
@@ -568,7 +572,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             for (var i = indicesToDuplicate.Count - 1; i >= 0; i--)
             {
                 var index = indicesToDuplicate[i];
-                var copy = CloneRow(_rows[index].Data);
+                var copy = _rowDataCloner.Clone(_rows[index].Data);
                 _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
             }
 
@@ -646,13 +650,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return ++_nextRowId;
         }
 
-        private static TRowData CloneRow(TRowData source)
-        {
-            // NOTE: 参照共有を避けるためJSON経由で複製します。
-            var json = JsonUtility.ToJson(source);
-            return JsonUtility.FromJson<TRowData>(json);
-        }
-
         private bool TryGetRowIndex(int id, out int index)
         {
             BuildIdLookup();
@@ -710,3 +707,5 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 }
+
+
