@@ -53,8 +53,10 @@ namespace EditorSheetViewExamples.Runtime
     [Serializable]
     public sealed class ExampleData
     {
-        [SerializeField, SheetUseMember] private int id;
-        [SerializeField, SheetUseMember] private string key;
+        [SerializeField, SheetUseMember, SheetColumnOrder(0), SheetColumnWidth(60.0f, false), SheetReadOnly]
+        private int id;
+        [SerializeField, SheetUseMember, SheetColumnOrder(1), SheetColumnWidth(180.0f)]
+        private string key;
         [SerializeField, SheetUseMember] private bool checkValue;
         [SerializeField, SheetUseMember] private ExampleEnum enumValue;
         [SerializeField, SheetUseMember] private ExampleEnumFlags enumFlagsValue;

@@ -2,20 +2,25 @@
     "name": "Jukey17Games.Utilities.EditorSheetView.Editor.Tests",
     "rootNamespace": "Jukey17Games.Utilities.EditorSheetView.Editor.Tests",
     "references": [
-        "Jukey17Games.Utilities.EditorSheetView.Editor"
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Jukey17Games.Utilities.EditorSheetView.Editor",
+        "Jukey17Games.Utilities.EditorSheetView.Runtime",
+        "Jukey17Games.Utilities.EditorSheetView.Editor.Default"
     ],
     "includePlatforms": [
         "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
-    "noEngineReferences": false,
-    "optionalUnityReferences": [
-        "TestAssemblies"
-    ]
+    "noEngineReferences": false
 }

@@ -1,7 +1,9 @@
 using System;
 using System.Reflection;
+using UnityEditor;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
+using Jukey17Games.Utilities.EditorSheetView.Runtime;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
@@ -13,6 +15,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly FieldInfo _fieldInfo;
         private readonly ISheetCellEditor _editor;
         private readonly ISheetUndoHandler _undoHandler;
+        private readonly bool _isReadOnly;
 
         /// <summary>
         /// フィールド列を初期化します。
@@ -25,6 +28,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _fieldInfo = fieldInfo;
             _editor = editor;
             _undoHandler = undoHandler;
+            _isReadOnly = fieldInfo.GetCustomAttribute<SheetReadOnlyAttribute>() != null;
         }
 
         /// <summary>
@@ -34,13 +38,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="rowData">描画対象の行データです。</param>
         public void DrawCell(Rect rect, object rowData)
         {
-            if (_editor.TryEdit(rect, _fieldInfo.GetValue(rowData), out var next))
+            using (new EditorGUI.DisabledScope(_isReadOnly))
             {
-                // NOTE: 変更があった場合のみUndo履歴を更新します。
-                _undoHandler?.Record("Edit Cell");
-                _fieldInfo.SetValue(rowData, next);
-                // NOTE: 変更後状態をスナップショットとして保持します。
-                _undoHandler?.CaptureSnapshot();
+                if (_editor.TryEdit(rect, _fieldInfo.GetValue(rowData), out var next))
+                {
+                    if (_isReadOnly)
+                    {
+                        return;
+                    }
+
+                    // NOTE: 変更があった場合のみUndo履歴を更新します。
+                    _undoHandler?.Record("Edit Cell");
+                    _fieldInfo.SetValue(rowData, next);
+                    // NOTE: 変更後状態をスナップショットとして保持します。
+                    _undoHandler?.CaptureSnapshot();
+                }
             }
         }
 
@@ -66,6 +78,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly PropertyInfo _propertyInfo;
         private readonly ISheetCellEditor _editor;
         private readonly ISheetUndoHandler _undoHandler;
+        private readonly bool _isReadOnly;
 
         /// <summary>
         /// プロパティ列を初期化します。
@@ -78,6 +91,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _propertyInfo = propertyInfo;
             _editor = editor;
             _undoHandler = undoHandler;
+            // NOTE: getterのみのプロパティは強制的に読み取り専用扱いにします。
+            _isReadOnly = !propertyInfo.CanWrite
+                          || propertyInfo.GetCustomAttribute<SheetReadOnlyAttribute>() != null;
         }
 
         /// <summary>
@@ -87,13 +103,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="rowData">描画対象の行データです。</param>
         public void DrawCell(Rect rect, object rowData)
         {
-            if (_editor.TryEdit(rect, _propertyInfo.GetValue(rowData), out var next))
+            using (new EditorGUI.DisabledScope(_isReadOnly))
             {
-                // NOTE: 変更があった場合のみUndo履歴を更新します。
-                _undoHandler?.Record("Edit Cell");
-                _propertyInfo.SetValue(rowData, next);
-                // NOTE: 変更後状態をスナップショットとして保持します。
-                _undoHandler?.CaptureSnapshot();
+                if (_editor.TryEdit(rect, _propertyInfo.GetValue(rowData), out var next))
+                {
+                    if (_isReadOnly)
+                    {
+                        return;
+                    }
+
+                    // NOTE: 変更があった場合のみUndo履歴を更新します。
+                    _undoHandler?.Record("Edit Cell");
+                    _propertyInfo.SetValue(rowData, next);
+                    // NOTE: 変更後状態をスナップショットとして保持します。
+                    _undoHandler?.CaptureSnapshot();
+                }
             }
         }
 

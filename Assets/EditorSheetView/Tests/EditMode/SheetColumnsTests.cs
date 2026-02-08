@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
+using Jukey17Games.Utilities.EditorSheetView.Runtime;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
@@ -16,6 +17,22 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public int Number;
             public string Name;
             public int Prop { get; set; }
+        }
+
+        private sealed class ReadOnlyRowData
+        {
+            [SheetReadOnly]
+            public int Number;
+        }
+
+        private sealed class ReadOnlyPropertyRowData
+        {
+            public int Number { get; }
+
+            public ReadOnlyPropertyRowData(int number)
+            {
+                Number = number;
+            }
         }
 
         private sealed class FakeCellEditor : ISheetCellEditor
@@ -106,6 +123,44 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var result = column.Compare(rowA, rowB);
 
             Assert.That(result, Is.LessThan(0));
+        }
+
+        /// <summary>
+        /// 読み取り専用フィールドが値更新されないことを確認します。
+        /// </summary>
+        [Test]
+        public void SheetFieldColumn_DrawCell_ReadOnly_DoesNotUpdateValue()
+        {
+            var row = new ReadOnlyRowData { Number = 1 };
+            var field = typeof(ReadOnlyRowData).GetField(nameof(ReadOnlyRowData.Number),
+                BindingFlags.Instance | BindingFlags.Public);
+            var undo = new FakeUndoHandler();
+            var column = new SheetFieldColumn(field, new FakeCellEditor(5), undo);
+
+            column.DrawCell(new Rect(), row);
+
+            Assert.That(row.Number, Is.EqualTo(1));
+            Assert.That(undo.RecordCount, Is.EqualTo(0));
+            Assert.That(undo.SnapshotCount, Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// 書き込み不可プロパティが値更新されないことを確認します。
+        /// </summary>
+        [Test]
+        public void SheetPropertyColumn_DrawCell_NoSetter_DoesNotUpdateValue()
+        {
+            var row = new ReadOnlyPropertyRowData(2);
+            var property = typeof(ReadOnlyPropertyRowData).GetProperty(nameof(ReadOnlyPropertyRowData.Number),
+                BindingFlags.Instance | BindingFlags.Public);
+            var undo = new FakeUndoHandler();
+            var column = new SheetPropertyColumn(property, new FakeCellEditor(7), undo);
+
+            column.DrawCell(new Rect(), row);
+
+            Assert.That(row.Number, Is.EqualTo(2));
+            Assert.That(undo.RecordCount, Is.EqualTo(0));
+            Assert.That(undo.SnapshotCount, Is.EqualTo(0));
         }
     }
 }

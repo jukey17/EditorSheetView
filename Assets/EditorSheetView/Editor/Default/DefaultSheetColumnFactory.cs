@@ -62,48 +62,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>生成した列配列を返却します。</returns>
         public ISheetColumn[] CreateTreeViewColumns<TRowData>()
         {
-            var type = typeof(TRowData);
-            // NOTE: 明示的なフィールド指定がある場合はフィールド列を優先します。
-            var fields = GetFields(type)
-                .Select(field => new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler))
-                .Cast<ISheetColumn>()
-                .ToArray();
-            if (fields.Length > 0)
+            var members = GetCachedMembers<TRowData>();
+            var columns = new List<ISheetColumn>(members.Length + 1);
+            foreach (var member in members)
             {
-                var result = new ISheetColumn[fields.Length + 1];
-                Array.Copy(fields, result, fields.Length);
-                result[fields.Length] = new SheetRemoveButtonColumn(_removeRowHandler);
-                return result;
-            }
-
-            // NOTE: 明示的なプロパティ指定がある場合はプロパティ列を優先します。
-            var properties = GetProperties(type)
-                .Select(property =>
-                    new SheetPropertyColumn(property, _cellEditorFactory.Create(property), _undoHandler))
-                .Cast<ISheetColumn>()
-                .ToArray();
-            if (properties.Length > 0)
-            {
-                var result = new ISheetColumn[properties.Length + 1];
-                Array.Copy(properties, result, properties.Length);
-                result[properties.Length] = new SheetRemoveButtonColumn(_removeRowHandler);
-                return result;
-            }
-
-
-            var columns = new List<ISheetColumn>();
-            foreach (var member in GetMembers(type))
-            {
-                if (member is FieldInfo field)
+                switch (member)
                 {
-                    columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler));
-                }
-
-                if (member is PropertyInfo property)
-                {
-                    columns.Add(new SheetPropertyColumn(property,
-                        _cellEditorFactory.Create(property),
-                        _undoHandler));
+                    case FieldInfo field:
+                        columns.Add(new SheetFieldColumn(field, _cellEditorFactory.Create(field), _undoHandler));
+                        continue;
+                    case PropertyInfo property:
+                        columns.Add(new SheetPropertyColumn(property, _cellEditorFactory.Create(property), _undoHandler));
+                        break;
                 }
             }
 
@@ -119,15 +89,23 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>生成したヘッダー列定義配列を返却します。</returns>
         public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
         {
-            return GetCachedMembers<TRowData>()
-                .Select(member => new MultiColumnHeaderState.Column
+            var members = GetCachedMembers<TRowData>();
+            var columns = new MultiColumnHeaderState.Column[members.Length + 1];
+            for (var i = 0; i < members.Length; i++)
+            {
+                var member = members[i];
+                var column = new MultiColumnHeaderState.Column
                 {
                     headerContent = new GUIContent(member.Name),
                     canSort = true,
                     allowToggleVisibility = true
-                })
-                .Append(RemoveButtonColumn)
-                .ToArray();
+                };
+                ApplyWidthAttribute(member, column);
+                columns[i] = column;
+            }
+
+            columns[members.Length] = RemoveButtonColumn;
+            return columns;
         }
 
         private static MemberInfo[] GetCachedMembers<TRowData>()
@@ -138,25 +116,33 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return cached;
             }
 
-            var members = ComputeMembers(type);
-            MemberCache[type] = members.ToArray();
+            var members = ComputeMembers(type)
+                .Select((member, index) => (member, index))
+                .OrderBy(entry => entry.member.GetCustomAttribute<SheetColumnOrderAttribute>()?.Order ?? int.MaxValue)
+                .ThenBy(entry => entry.index)
+                .Select(entry => entry.member)
+                .ToArray();
+            MemberCache[type] = members;
             return MemberCache[type];
         }
 
         private static IEnumerable<MemberInfo> ComputeMembers(Type type)
         {
+            // NOTE: 型自体にフィールドを利用対象とする属性が付いている場合はそれを優先します。
             var fields = GetFields(type);
             if (fields.Length > 0)
             {
                 return fields;
             }
 
+            // NOTE: 型自体にプロパティを利用対象とする属性が付いている場合はそれを優先します。
             var properties = GetProperties(type);
             if (properties.Length > 0)
             {
                 return properties;
             }
 
+            // NOTE: 型自体に属性が付いていない場合はメンバー変数単位で利用対象を探して取得します。２
             return GetMembers(type);
         }
 
@@ -177,6 +163,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             return type.GetMembers(flags)
                 .Where(member => member.GetCustomAttribute<SheetUseMemberAttribute>() != null);
+        }
+
+        private static void ApplyWidthAttribute(MemberInfo member, MultiColumnHeaderState.Column column)
+        {
+            var widthAttribute = member.GetCustomAttribute<SheetColumnWidthAttribute>();
+            if (widthAttribute == null)
+            {
+                return;
+            }
+
+            column.width = widthAttribute.Width;
+            if (widthAttribute.AutoResize)
+            {
+                column.autoResize = true;
+                return;
+            }
+
+            column.minWidth = widthAttribute.Width;
+            column.maxWidth = widthAttribute.Width;
+            column.autoResize = false;
         }
 
         /// <summary>
