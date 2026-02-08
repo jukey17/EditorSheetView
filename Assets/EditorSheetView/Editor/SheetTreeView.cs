@@ -412,6 +412,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return result;
         }
 
+        protected override bool CanMultiSelect(TreeViewItem<int> item)
+        {
+            // NOTE: 複数選択の利用を明示するため常に許可します。
+            return true;
+        }
+
         protected override TreeViewItem<int> BuildRoot()
         {
             var root = new TreeViewItem<int>(0, -1, "root");
@@ -479,9 +485,31 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return;
             }
 
+            var selection = GetSelection();
+            var useSelection = selection is { Count: > 1 }
+                               && SelectionContains(selection, id);
+
             var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("Duplicate"), false, () => DuplicateRow(id));
-            menu.AddItem(new GUIContent("Delete"), false, () => DeleteRow(id));
+            menu.AddItem(new GUIContent("Duplicate"), false, () =>
+            {
+                if (useSelection)
+                {
+                    DuplicateSelectedRows(selection);
+                    return;
+                }
+
+                DuplicateRow(id);
+            });
+            menu.AddItem(new GUIContent("Delete"), false, () =>
+            {
+                if (useSelection)
+                {
+                    RemoveSelectedRows();
+                    return;
+                }
+
+                DeleteRow(id);
+            });
             menu.ShowAsContext();
         }
 
@@ -493,11 +521,46 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
 
             _undoHandler?.Record("Duplicate");
-            var original = _rows[index].Data;
-            // NOTE: 参照共有を避けるためJSON経由で複製します。
-            var json = JsonUtility.ToJson(original);
-            var copy = JsonUtility.FromJson<TRowData>(json);
+            var copy = CloneRow(_rows[index].Data);
             _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
+            Reload();
+            _undoHandler?.CaptureSnapshot();
+        }
+
+        private void DuplicateSelectedRows(IList<int> selection)
+        {
+            if (selection == null || selection.Count == 0)
+            {
+                return;
+            }
+
+            BuildIdLookup();
+
+            var indicesToDuplicate = new List<int>();
+            foreach (var id in selection)
+            {
+                if (_idLookup.TryGetValue(id, out var index))
+                {
+                    indicesToDuplicate.Add(index);
+                }
+            }
+
+            if (indicesToDuplicate.Count == 0)
+            {
+                return;
+            }
+
+            indicesToDuplicate.Sort();
+
+            _undoHandler?.Record("Duplicate");
+            // NOTE: 追加位置のずれを防ぐため後ろから複製します。
+            for (var i = indicesToDuplicate.Count - 1; i >= 0; i--)
+            {
+                var index = indicesToDuplicate[i];
+                var copy = CloneRow(_rows[index].Data);
+                _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
+            }
+
             Reload();
             _undoHandler?.CaptureSnapshot();
         }
@@ -513,6 +576,24 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _rows.RemoveAt(index);
             Reload();
             _undoHandler?.CaptureSnapshot();
+        }
+
+        private static bool SelectionContains(IList<int> selection, int id)
+        {
+            if (selection == null)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < selection.Count; i++)
+            {
+                if (selection[i] == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void OnSortingChanged(MultiColumnHeader header)
@@ -546,6 +627,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private int GenerateRowId()
         {
             return ++_nextRowId;
+        }
+
+        private static TRowData CloneRow(TRowData source)
+        {
+            // NOTE: 参照共有を避けるためJSON経由で複製します。
+            var json = JsonUtility.ToJson(source);
+            return JsonUtility.FromJson<TRowData>(json);
         }
 
         private bool TryGetRowIndex(int id, out int index)

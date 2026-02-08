@@ -120,6 +120,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
                 using (new GUILayout.HorizontalScope())
                 {
+                    var selectionCount = TreeView.GetSelectionArray().Length;
+                    var removeLabel = $"Remove Selected ({selectionCount})";
                     GUILayout.FlexibleSpace();
 
                     if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
@@ -127,9 +129,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                         TreeView.AddRow(_rowDataFactory.CreateDefault());
                     }
 
-                    if (GUILayout.Button("Remove Selected", GUILayout.Width(ButtonWidth)))
+                    using (new EditorGUI.DisabledScope(selectionCount == 0))
                     {
-                        TreeView.RemoveSelectedRows();
+                        if (GUILayout.Button(removeLabel, GUILayout.MinWidth(ButtonWidth)))
+                        {
+                            TreeView.RemoveSelectedRows();
+                        }
                     }
 
                     if (GUILayout.Button("Clear", GUILayout.Width(ButtonWidth)))

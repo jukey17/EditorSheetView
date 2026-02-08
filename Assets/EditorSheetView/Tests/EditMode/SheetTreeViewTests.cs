@@ -116,6 +116,27 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
 
         /// <summary>
+        /// 複数選択の行が削除され、残った順序が維持されることを確認します。
+        /// </summary>
+        [Test]
+        public void RemoveSelectedRows_RemovesMultipleSelectionInOrder()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+            tree.AddRow(new RowData { Id = 3, Name = "three" });
+
+            var root = BuildRoot(tree);
+            tree.SetSelection(new List<int> { root.children[0].id, root.children[2].id });
+            var removed = tree.RemoveSelectedRows();
+
+            Assert.That(removed, Is.EqualTo(2));
+            Assert.That(tree.RowCount, Is.EqualTo(1));
+            Assert.That(tree.GetRow(0).Id, Is.EqualTo(2));
+            Assert.That(tree.GetSelectionArray(), Is.Empty);
+        }
+
+        /// <summary>
         /// カスタム検索フィルタが優先されることを確認します。
         /// </summary>
         [Test]
