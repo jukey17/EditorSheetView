@@ -9,20 +9,39 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
     public sealed class SheetTreeView<TRowData> : TreeView<int>
     {
-        public IReadOnlyList<TRowData> Rows => _rowList;
+        public TRowData[] ToArray()
+        {
+            var result = new TRowData[_rows.Count];
+            for (var i = 0; i < _rows.Count; i++)
+            {
+                result[i] = _rows[i].Data;
+            }
 
-        public TRowData[] ToArray() => _rowList.ToArray();
+            return result;
+        }
 
-        private readonly List<TRowData> _rowList = new();
+        public int RowCount => _rows.Count;
+
+        public TRowData GetRow(int index)
+        {
+            return _rows[index].Data;
+        }
+
+        private readonly List<RowEntry> _rows = new();
+        private readonly Dictionary<int, int> _idLookup = new();
         private readonly ISheetColumn[] _columns;
         private readonly ISheetUndoHandler _undoHandler;
         private readonly MultiColumnHeader _multiColumnHeader;
         private bool _suppressSortingChanged;
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
+        private int _nextRowId;
 
-        public SheetTreeView(TreeViewState<int> treeViewState, MultiColumnHeaderState multiColumnHeaderState,
-            ISheetColumnFactory columnFactory, ISheetUndoHandler undoHandler)
+        public SheetTreeView(
+            TreeViewState<int> treeViewState,
+            MultiColumnHeaderState multiColumnHeaderState,
+            ISheetColumnFactory columnFactory,
+            ISheetUndoHandler undoHandler)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _multiColumnHeader = multiColumnHeader;
@@ -37,7 +56,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void AddRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Add Row");
-            _rowList.Add(row);
+            _rows.Add(new RowEntry(row, GenerateRowId()));
             if (reload)
             {
                 Reload();
@@ -49,7 +68,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
         {
             _undoHandler?.Record("Add Rows");
-            _rowList.AddRange(rows);
+            if (rows != null)
+            {
+                foreach (var row in rows)
+                {
+                    _rows.Add(new RowEntry(row, GenerateRowId()));
+                }
+            }
+
             if (reload)
             {
                 Reload();
@@ -61,7 +87,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void RemoveRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Remove Row");
-            _rowList.Remove(row);
+
+            var comparer = EqualityComparer<TRowData>.Default;
+            for (var i = 0; i < _rows.Count; i++)
+            {
+                if (comparer.Equals(_rows[i].Data, row))
+                {
+                    _rows.RemoveAt(i);
+                    break;
+                }
+            }
+
             if (reload)
             {
                 Reload();
@@ -80,22 +116,29 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             _undoHandler?.Record("Remove Selected");
 
-            var removedCount = 0;
-            var rowsToRemove = new List<TRowData>();
+            BuildIdLookup();
+
+            var indicesToRemove = new List<int>();
             foreach (var id in selection)
             {
-                if (id >= 0 && id < _rowList.Count)
+                if (_idLookup.TryGetValue(id, out var index))
                 {
-                    rowsToRemove.Add(_rowList[id]);
+                    indicesToRemove.Add(index);
                 }
             }
 
-            foreach (var row in rowsToRemove)
+            if (indicesToRemove.Count == 0)
             {
-                if (_rowList.Remove(row))
-                {
-                    removedCount++;
-                }
+                return 0;
+            }
+
+            indicesToRemove.Sort();
+
+            var removedCount = 0;
+            for (var i = indicesToRemove.Count - 1; i >= 0; i--)
+            {
+                _rows.RemoveAt(indicesToRemove[i]);
+                removedCount++;
             }
 
             if (reload && removedCount > 0)
@@ -114,13 +157,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         public void ClearRows(bool reload = true)
         {
-            var hadRows = _rowList.Count > 0;
+            var hadRows = _rows.Count > 0;
             if (hadRows)
             {
                 _undoHandler?.Record("Clear");
             }
 
-            _rowList.Clear();
+            _rows.Clear();
             if (reload)
             {
                 Reload();
@@ -153,10 +196,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         public void SetRows(List<TRowData> rows, bool reload = true)
         {
-            _rowList.Clear();
+            _rows.Clear();
             if (rows != null)
             {
-                _rowList.AddRange(rows);
+                foreach (var row in rows)
+                {
+                    _rows.Add(new RowEntry(row, GenerateRowId()));
+                }
             }
 
             if (reload)
@@ -223,14 +269,74 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             SetSelection(new List<int>(selection), TreeViewSelectionOptions.None);
         }
 
+        public void SetRows(List<TRowData> rows, List<int> rowIds, bool reload = true)
+        {
+            _rows.Clear();
+            if (rows != null)
+            {
+                if (rowIds != null && rowIds.Count == rows.Count)
+                {
+                    var maxId = _nextRowId;
+                    for (var i = 0; i < rows.Count; i++)
+                    {
+                        var id = rowIds[i];
+                        _rows.Add(new RowEntry(rows[i], id));
+                        if (id > maxId)
+                        {
+                            maxId = id;
+                        }
+                    }
+
+                    _nextRowId = maxId;
+                }
+                else
+                {
+                    if (rowIds is { Count: > 0 })
+                    {
+                        Debug.LogWarning("Row id count does not match row count. Generating new ids.");
+                    }
+
+                    foreach (var row in rows)
+                    {
+                        _rows.Add(new RowEntry(row, GenerateRowId()));
+                    }
+                }
+            }
+
+            if (reload)
+            {
+                Reload();
+            }
+        }
+
+        public int[] GetRowIdArray()
+        {
+            var result = new int[_rows.Count];
+            for (var i = 0; i < _rows.Count; i++)
+            {
+                result[i] = _rows[i].Id;
+            }
+
+            return result;
+        }
+
         protected override TreeViewItem<int> BuildRoot()
         {
             var root = new TreeViewItem<int>(0, -1, "root");
 
-            var items = new List<TreeViewItem<int>>(_rowList.Count);
-            for (var i = 0; i < _rowList.Count; i++)
+            BuildIdLookup();
+
+            var items = new List<TreeViewItem<int>>(_rows.Count);
+            for (var i = 0; i < _rows.Count; i++)
             {
-                var row = _rowList[i];
+                var rowId = _rows[i].Id;
+                if (!_idLookup.TryGetValue(rowId, out var primaryIndex) || primaryIndex != i)
+                {
+                    continue;
+                }
+
+                var row = _rows[i].Data;
+                var searchText = GetSearchText(row);
                 if (!string.IsNullOrEmpty(searchString))
                 {
                     if (_searchFilter != null)
@@ -240,17 +346,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                             continue;
                         }
                     }
-                    else
+                    else if (!searchText.Contains(searchString, StringComparison.OrdinalIgnoreCase))
                     {
-                        var searchText = GetSearchText(row);
-                        if (!searchText.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-                        {
-                            continue;
-                        }
+                        continue;
                     }
                 }
 
-                items.Add(new RowItem(row, GetSearchText(row)) { id = i, depth = 0 });
+                items.Add(new RowItem(row, searchText) { id = rowId, depth = 0 });
             }
 
             SetupParentsAndChildrenFromDepths(root, items);
@@ -277,7 +379,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         protected override void ContextClickedItem(int id)
         {
-            if (id < 0 || id >= _rowList.Count)
+            if (!TryGetRowIndex(id, out _))
             {
                 return;
             }
@@ -290,29 +392,29 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private void DuplicateRow(int id)
         {
-            if (id < 0 || id >= _rowList.Count)
+            if (!TryGetRowIndex(id, out var index))
             {
                 return;
             }
 
             _undoHandler?.Record("Duplicate");
-            var original = _rowList[id];
+            var original = _rows[index].Data;
             var json = JsonUtility.ToJson(original);
             var copy = JsonUtility.FromJson<TRowData>(json);
-            _rowList.Insert(id + 1, copy);
+            _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
             Reload();
             _undoHandler?.CaptureSnapshot();
         }
 
         private void DeleteRow(int id)
         {
-            if (id < 0 || id >= _rowList.Count)
+            if (!TryGetRowIndex(id, out var index))
             {
                 return;
             }
 
             _undoHandler?.Record("Delete");
-            _rowList.RemoveAt(id);
+            _rows.RemoveAt(index);
             Reload();
             _undoHandler?.CaptureSnapshot();
         }
@@ -334,14 +436,41 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var column = _columns[sortedColumnIndex];
             var ascending = header.IsSortedAscending(sortedColumnIndex);
 
-            _rowList.Sort((a, b) =>
+            _rows.Sort((a, b) =>
             {
-                var result = column.Compare(a, b);
+                var result = column.Compare(a.Data, b.Data);
                 return ascending ? result : -result;
             });
 
             Reload();
             _undoHandler?.CaptureSnapshot();
+        }
+
+        private int GenerateRowId()
+        {
+            return ++_nextRowId;
+        }
+
+        private bool TryGetRowIndex(int id, out int index)
+        {
+            BuildIdLookup();
+            return _idLookup.TryGetValue(id, out index);
+        }
+
+        private void BuildIdLookup()
+        {
+            _idLookup.Clear();
+
+            for (var i = 0; i < _rows.Count; i++)
+            {
+                var id = _rows[i].Id;
+                if (_idLookup.TryAdd(id, i))
+                {
+                    continue;
+                }
+
+                Debug.LogError($"Duplicate row id detected: {id}");
+            }
         }
 
         private string GetSearchText(TRowData row)
@@ -362,6 +491,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 Data = data;
                 this.displayName = displayName ?? string.Empty;
+            }
+        }
+
+        private struct RowEntry
+        {
+            public readonly TRowData Data;
+            public readonly int Id;
+
+            public RowEntry(TRowData data, int id)
+            {
+                Data = data;
+                Id = id;
             }
         }
     }

@@ -121,13 +121,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var undoHandler = new SheetUndoHandler<TRowData>(
                 _undoBuffer,
                 _undoSerializer,
-                () => TreeView?.Rows,
-                rows => TreeView?.SetRows(rows, false),
+                () => TreeView?.ToArray() ?? Array.Empty<TRowData>(),
+                () => TreeView?.GetRowIdArray() ?? Array.Empty<int>(),
+                (rows, rowIds) => TreeView?.SetRows(rows, rowIds, false),
                 () => _searchString,
                 SetSearchString,
                 () => TreeView?.GetSortState() ?? (-1, true),
                 (col, asc) => TreeView?.SetSortState(col, asc),
-                () => TreeView?.GetSelectionArray() ?? new int[0],
+                () => TreeView?.GetSelectionArray() ?? Array.Empty<int>(),
                 selection => TreeView?.SetSelectionArray(selection),
                 () => TreeView?.Reload(),
                 DefaultUndoHistory);

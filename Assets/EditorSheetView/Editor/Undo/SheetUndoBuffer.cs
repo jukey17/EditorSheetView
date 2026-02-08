@@ -8,44 +8,45 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
     public sealed class SheetUndoSnapshot
     {
         public string rowsSnapshot;
+        public int[] rowIds = Array.Empty<int>();
         public string searchString;
         public int sortedColumnIndex = -1;
         public bool sortAscending = true;
-        public int[] selection = new int[0];
+        public int[] selection = Array.Empty<int>();
     }
 
     public sealed class SheetUndoBuffer : ScriptableObject
     {
-        [SerializeField] private List<SheetUndoSnapshot> _snapshots = new();
-        [SerializeField] private int _head = -1;
-        [SerializeField] private int _count;
-        [SerializeField] private int _currentIndex = -1;
-        [SerializeField] private int _revision;
+        [SerializeField] private List<SheetUndoSnapshot> snapshots = new();
+        [SerializeField] private int head = -1;
+        [SerializeField] private int count;
+        [SerializeField] private int currentIndex = -1;
+        [SerializeField] private int revision;
 
-        public List<SheetUndoSnapshot> Snapshots => _snapshots;
+        public List<SheetUndoSnapshot> Snapshots => snapshots;
 
         public int Head
         {
-            get => _head;
-            set => _head = value;
+            get => head;
+            set => head = value;
         }
 
         public int Count
         {
-            get => _count;
-            set => _count = value;
+            get => count;
+            set => count = value;
         }
 
         public int CurrentIndex
         {
-            get => _currentIndex;
-            set => _currentIndex = value;
+            get => currentIndex;
+            set => currentIndex = value;
         }
 
         public int Revision
         {
-            get => _revision;
-            set => _revision = value;
+            get => revision;
+            set => revision = value;
         }
     }
 }

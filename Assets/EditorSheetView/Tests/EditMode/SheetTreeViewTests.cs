@@ -78,30 +78,32 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             tree.AddRow(new RowData { Id = 1, Name = "one" });
             tree.AddRow(new RowData { Id = 2, Name = "two" });
 
-            Assert.That(tree.Rows.Count, Is.EqualTo(2));
+            Assert.That(tree.RowCount, Is.EqualTo(2));
 
-            tree.RemoveRow(tree.Rows[0]);
-            Assert.That(tree.Rows.Count, Is.EqualTo(1));
+            tree.RemoveRow(tree.GetRow(0));
+            Assert.That(tree.RowCount, Is.EqualTo(1));
 
             tree.ClearRows();
-            Assert.That(tree.Rows.Count, Is.EqualTo(0));
+            Assert.That(tree.RowCount, Is.EqualTo(0));
         }
 
         [Test]
         public void RemoveSelectedRows_RemovesSelection()
         {
             var tree = CreateTreeView();
-            tree.AddRow(new RowData { Id = 1, Name = "one" });
-            tree.AddRow(new RowData { Id = 2, Name = "two" });
-            tree.AddRow(new RowData { Id = 3, Name = "three" });
+            tree.AddRow(new RowData { Id = 10, Name = "one" });
+            tree.AddRow(new RowData { Id = 20, Name = "two" });
+            tree.AddRow(new RowData { Id = 30, Name = "three" });
 
-            tree.SetSelection(new List<int> { 1 });
+            var root = BuildRoot(tree);
+            var selectedId = root.children[1].id;
+            tree.SetSelection(new List<int> { selectedId });
             var removed = tree.RemoveSelectedRows();
 
             Assert.That(removed, Is.EqualTo(1));
-            Assert.That(tree.Rows.Count, Is.EqualTo(2));
-            Assert.That(tree.Rows[0].Id, Is.EqualTo(1));
-            Assert.That(tree.Rows[1].Id, Is.EqualTo(3));
+            Assert.That(tree.RowCount, Is.EqualTo(2));
+            Assert.That(tree.GetRow(0).Id, Is.EqualTo(10));
+            Assert.That(tree.GetRow(1).Id, Is.EqualTo(30));
         }
 
         [Test]
@@ -143,8 +145,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             header.SetSorting(0, true);
             InvokeSortingChanged(tree, header);
 
-            Assert.That(tree.Rows[0].Id, Is.EqualTo(1));
-            Assert.That(tree.Rows[1].Id, Is.EqualTo(2));
+            Assert.That(tree.GetRow(0).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRow(1).Id, Is.EqualTo(2));
         }
 
         private static SheetTreeView<RowData> CreateTreeView()

@@ -27,7 +27,7 @@ namespace EditorSheetViewExamples.Editor
                 postWrapMode = WrapMode.Default
             };
             return new ExampleData(
-                _sheetView.TreeView.Rows.Count,
+                _sheetView.TreeView.RowCount,
                 "",
                 false,
                 default,
