@@ -24,6 +24,30 @@ namespace EditorSheetViewExamples.Runtime
     }
 
     /// <summary>
+    /// サンプル用のフラグ列挙値です。
+    /// </summary>
+    [Flags]
+    public enum ExampleEnumFlags
+    {
+        /// <summary>
+        /// 何も選択していない値です。
+        /// </summary>
+        None = 0,
+        /// <summary>
+        /// 1つ目の値です。
+        /// </summary>
+        Foo = 1,
+        /// <summary>
+        /// 2つ目の値です。
+        /// </summary>
+        Bar = 2,
+        /// <summary>
+        /// 3つ目の値です。
+        /// </summary>
+        Baz = 4,
+    }
+
+    /// <summary>
     /// サンプル用の行データを表すクラスです。
     /// </summary>
     [Serializable]
@@ -33,8 +57,23 @@ namespace EditorSheetViewExamples.Runtime
         [SerializeField, SheetUseMember] private string key;
         [SerializeField, SheetUseMember] private bool checkValue;
         [SerializeField, SheetUseMember] private ExampleEnum enumValue;
+        [SerializeField, SheetUseMember] private ExampleEnumFlags enumFlagsValue;
+        [SerializeField, SheetUseMember] private int intValue;
+        [SerializeField, SheetUseMember, SheetIntSliderParams(0, 10)] private int intSliderValue;
+        [SerializeField, SheetUseMember] private long longValue;
         [SerializeField, SheetUseMember] private float floatValue;
+        [SerializeField, SheetUseMember, SheetFloatSliderParams(0.0f, 1.0f)] private float floatSliderValue;
+        [SerializeField, SheetUseMember] private double doubleValue;
+        [SerializeField, SheetUseMember] private Vector2 vector2Value;
+        [SerializeField, SheetUseMember] private Vector3 vector3Value;
         [SerializeField, SheetUseMember] private Vector4 vector4Value;
+        [SerializeField, SheetUseMember] private Vector2Int vector2IntValue;
+        [SerializeField, SheetUseMember] private Vector3Int vector3IntValue;
+        [SerializeField, SheetUseMember] private Rect rectValue;
+        [SerializeField, SheetUseMember] private RectInt rectIntValue;
+        [SerializeField, SheetUseMember] private Bounds boundsValue;
+        [SerializeField, SheetUseMember] private BoundsInt boundsIntValue;
+        [SerializeField, SheetUseMember] private Color colorValue;
         [SerializeField, SheetUseMember] private Gradient gradientValue;
         [SerializeField, SheetUseMember] private AnimationCurve curveValue;
 
@@ -59,14 +98,89 @@ namespace EditorSheetViewExamples.Runtime
         public ExampleEnum EnumValue => enumValue;
 
         /// <summary>
-        /// 数値を取得します。
+        /// フラグ列挙値を取得します。
+        /// </summary>
+        public ExampleEnumFlags EnumFlagsValue => enumFlagsValue;
+
+        /// <summary>
+        /// int値を取得します。
+        /// </summary>
+        public int IntValue => intValue;
+
+        /// <summary>
+        /// intスライダー値を取得します。
+        /// </summary>
+        public int IntSliderValue => intSliderValue;
+
+        /// <summary>
+        /// long値を取得します。
+        /// </summary>
+        public long LongValue => longValue;
+
+        /// <summary>
+        /// float値を取得します。
         /// </summary>
         public float FloatValue => floatValue;
 
         /// <summary>
-        /// ベクトル値を取得します。
+        /// floatスライダー値を取得します。
+        /// </summary>
+        public float FloatSliderValue => floatSliderValue;
+
+        /// <summary>
+        /// double値を取得します。
+        /// </summary>
+        public double DoubleValue => doubleValue;
+
+        /// <summary>
+        /// Vector2値を取得します。
+        /// </summary>
+        public Vector2 Vector2Value => vector2Value;
+
+        /// <summary>
+        /// Vector3値を取得します。
+        /// </summary>
+        public Vector3 Vector3Value => vector3Value;
+
+        /// <summary>
+        /// Vector4値を取得します。
         /// </summary>
         public Vector4 Vector4Value => vector4Value;
+
+        /// <summary>
+        /// Vector2Int値を取得します。
+        /// </summary>
+        public Vector2Int Vector2IntValue => vector2IntValue;
+
+        /// <summary>
+        /// Vector3Int値を取得します。
+        /// </summary>
+        public Vector3Int Vector3IntValue => vector3IntValue;
+
+        /// <summary>
+        /// Rect値を取得します。
+        /// </summary>
+        public Rect RectValue => rectValue;
+
+        /// <summary>
+        /// RectInt値を取得します。
+        /// </summary>
+        public RectInt RectIntValue => rectIntValue;
+
+        /// <summary>
+        /// Bounds値を取得します。
+        /// </summary>
+        public Bounds BoundsValue => boundsValue;
+
+        /// <summary>
+        /// BoundsInt値を取得します。
+        /// </summary>
+        public BoundsInt BoundsIntValue => boundsIntValue;
+
+        /// <summary>
+        /// Color値を取得します。
+        /// </summary>
+        public Color ColorValue => colorValue;
 
         /// <summary>
         /// グラデーション値を取得します。
@@ -85,19 +199,71 @@ namespace EditorSheetViewExamples.Runtime
         /// <param name="key">キー文字列です。</param>
         /// <param name="checkValue">チェック値です。</param>
         /// <param name="enumValue">列挙値です。</param>
-        /// <param name="floatValue">数値です。</param>
-        /// <param name="vector4Value">ベクトル値です。</param>
+        /// <param name="enumFlagsValue">フラグ列挙値です。</param>
+        /// <param name="intValue">int値です。</param>
+        /// <param name="intSliderValue">intスライダー値です。</param>
+        /// <param name="longValue">long値です。</param>
+        /// <param name="floatValue">float値です。</param>
+        /// <param name="floatSliderValue">floatスライダー値です。</param>
+        /// <param name="doubleValue">double値です。</param>
+        /// <param name="vector2Value">Vector2値です。</param>
+        /// <param name="vector3Value">Vector3値です。</param>
+        /// <param name="vector4Value">Vector4値です。</param>
+        /// <param name="vector2IntValue">Vector2Int値です。</param>
+        /// <param name="vector3IntValue">Vector3Int値です。</param>
+        /// <param name="rectValue">Rect値です。</param>
+        /// <param name="rectIntValue">RectInt値です。</param>
+        /// <param name="boundsValue">Bounds値です。</param>
+        /// <param name="boundsIntValue">BoundsInt値です。</param>
+        /// <param name="colorValue">Color値です。</param>
         /// <param name="gradientValue">グラデーション値です。</param>
         /// <param name="curveValue">カーブ値です。</param>
-        public ExampleData(int id, string key, bool checkValue, ExampleEnum enumValue, float floatValue,
-            Vector4 vector4Value, Gradient gradientValue, AnimationCurve curveValue)
+        public ExampleData(
+            int id,
+            string key,
+            bool checkValue,
+            ExampleEnum enumValue,
+            ExampleEnumFlags enumFlagsValue,
+            int intValue,
+            int intSliderValue,
+            long longValue,
+            float floatValue,
+            float floatSliderValue,
+            double doubleValue,
+            Vector2 vector2Value,
+            Vector3 vector3Value,
+            Vector4 vector4Value,
+            Vector2Int vector2IntValue,
+            Vector3Int vector3IntValue,
+            Rect rectValue,
+            RectInt rectIntValue,
+            Bounds boundsValue,
+            BoundsInt boundsIntValue,
+            Color colorValue,
+            Gradient gradientValue,
+            AnimationCurve curveValue)
         {
             this.id = id;
             this.key = key;
             this.checkValue = checkValue;
             this.enumValue = enumValue;
+            this.enumFlagsValue = enumFlagsValue;
+            this.intValue = intValue;
+            this.intSliderValue = intSliderValue;
+            this.longValue = longValue;
             this.floatValue = floatValue;
+            this.floatSliderValue = floatSliderValue;
+            this.doubleValue = doubleValue;
+            this.vector2Value = vector2Value;
+            this.vector3Value = vector3Value;
             this.vector4Value = vector4Value;
+            this.vector2IntValue = vector2IntValue;
+            this.vector3IntValue = vector3IntValue;
+            this.rectValue = rectValue;
+            this.rectIntValue = rectIntValue;
+            this.boundsValue = boundsValue;
+            this.boundsIntValue = boundsIntValue;
+            this.colorValue = colorValue;
             this.gradientValue = gradientValue;
             this.curveValue = curveValue;
         }
@@ -141,7 +307,7 @@ namespace EditorSheetViewExamples.Runtime
         /// <returns>JSON文字列を返却します。</returns>
         public string ToJson()
         {
-            return JsonUtility.ToJson(this);
+            return JsonUtility.ToJson(this, true);
         }
     }
 }

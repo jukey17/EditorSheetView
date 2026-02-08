@@ -33,14 +33,41 @@ namespace EditorSheetViewExamples.Editor
                 preWrapMode = WrapMode.Default,
                 postWrapMode = WrapMode.Default
             };
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(Color.white, 0.0f),
+                    new GradientColorKey(Color.red, 1.0f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(1.0f, 0.0f),
+                    new GradientAlphaKey(1.0f, 1.0f)
+                });
             return new ExampleData(
                 _sheetView.TreeView.RowCount,
                 "",
                 false,
                 default,
+                ExampleEnumFlags.None,
+                0,
+                5,
+                0L,
                 0.0f,
+                0.5f,
+                0.0,
+                Vector2.zero,
+                Vector3.zero,
                 new Vector4(0, 0, 0, 1),
-                new Gradient(),
+                Vector2Int.zero,
+                Vector3Int.zero,
+                new Rect(0.0f, 0.0f, 1.0f, 1.0f),
+                new RectInt(0, 0, 1, 1),
+                new Bounds(Vector3.zero, Vector3.one),
+                new BoundsInt(Vector3Int.zero, Vector3Int.one),
+                Color.white,
+                gradient,
                 curve);
         }
 
@@ -66,9 +93,12 @@ namespace EditorSheetViewExamples.Editor
             _sheetView ??= new DefaultSheetView<ExampleData>(this);
             _sheetView.SetUndoSerializer(new ExampleDataUndoSerializer());
             _sheetView.SetSearchTextProvider(row =>
-                $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.FloatValue}");
+                $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
+                $"{row.IntValue} {row.FloatValue} {row.DoubleValue}");
             _sheetView.LoadState();
-            _path = EditorPrefs.GetString(PathPrefsKey, "Assets/UseFieldsExampleData.json");
+            _path = EditorPrefs.GetString(
+                PathPrefsKey,
+                "Assets/StreamingAssets/EditorSheetViewExamples/ExampleDataList.json");
             Load();
         }
 

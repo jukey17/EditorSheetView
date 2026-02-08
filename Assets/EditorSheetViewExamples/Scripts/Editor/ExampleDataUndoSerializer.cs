@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EditorSheetViewExamples.Runtime;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
@@ -17,7 +18,7 @@ namespace EditorSheetViewExamples.Editor
         public string Serialize(IReadOnlyList<ExampleData> rows)
         {
             // NOTE: ExampleDataListが配列を前提としているため詰め替えます。
-            var array = rows == null ? new ExampleData[0] : new ExampleData[rows.Count];
+            var array = rows == null ? Array.Empty<ExampleData>() : new ExampleData[rows.Count];
             if (rows != null)
             {
                 for (var i = 0; i < rows.Count; i++)
