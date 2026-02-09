@@ -13,6 +13,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
     /// </summary>
     public sealed class SheetTreeViewTests
     {
+        private static readonly Action<string> NoOpLogger = _ => { };
+
         private sealed class RowData
         {
             public int Id;
@@ -70,6 +72,24 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public MultiColumnHeaderState.Column[] CreateMultiColumnHeaderStateColumns<TRowData>()
             {
                 return _headers;
+            }
+        }
+
+        private sealed class ToggleThrowingColumn : ISheetColumn
+        {
+            public bool ShouldThrow { get; set; } = true;
+
+            public void DrawCell(Rect rect, object rowData)
+            {
+                if (ShouldThrow)
+                {
+                    throw new InvalidOperationException("fail");
+                }
+            }
+
+            public int Compare(object a, object b)
+            {
+                return 0;
             }
         }
 
@@ -222,12 +242,46 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.GetRow(1), Is.Not.SameAs(tree.GetRow(0)));
         }
 
+        /// <summary>
+        /// セル描画例外が抑止され、成功時にログ抑制が解除されることを確認します。
+        /// </summary>
+        [Test]
+        public void DrawCellException_IsLoggedOncePerCellAndClearedOnSuccess()
+        {
+            var column = new ToggleThrowingColumn();
+            var tree = CreateTreeViewWithColumns(new ISheetColumn[] { column });
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+
+            var rowId = tree.GetRowIdArray()[0];
+            var row = tree.GetRow(0);
+
+            InvokeDrawCellWithGuard(tree, new Rect(0, 0, 16, 16), rowId, 0, column, row);
+            Assert.That(GetLoggedCellErrorCount(tree), Is.EqualTo(1));
+            InvokeDrawCellWithGuard(tree, new Rect(0, 0, 16, 16), rowId, 0, column, row);
+            Assert.That(GetLoggedCellErrorCount(tree), Is.EqualTo(1));
+
+            column.ShouldThrow = false;
+            InvokeDrawCellWithGuard(tree, new Rect(0, 0, 16, 16), rowId, 0, column, row);
+            Assert.That(GetLoggedCellErrorCount(tree), Is.EqualTo(0));
+
+            column.ShouldThrow = true;
+            InvokeDrawCellWithGuard(tree, new Rect(0, 0, 16, 16), rowId, 0, column, row);
+            Assert.That(GetLoggedCellErrorCount(tree), Is.EqualTo(1));
+        }
+
         private static SheetTreeView<RowData> CreateTreeView(ISheetRowDataCloner<RowData> rowDataCloner = null)
         {
             var columns = new ISheetColumn[]
             {
                 new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
             };
+            return CreateTreeViewWithColumns(columns, rowDataCloner);
+        }
+
+        private static SheetTreeView<RowData> CreateTreeViewWithColumns(
+            ISheetColumn[] columns,
+            ISheetRowDataCloner<RowData> rowDataCloner = null)
+        {
             var factory = new TestColumnFactory(columns);
             var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
 
@@ -236,7 +290,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 headerState,
                 factory,
                 null,
-                rowDataCloner);
+                rowDataCloner ?? new TestRowDataCloner(),
+                NoOpLogger);
         }
 
         private static TreeViewItem<int> BuildRoot(SheetTreeView<RowData> tree)
@@ -274,7 +329,45 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             method.Invoke(tree, new object[] { id });
         }
+
+        private static void InvokeDrawCellWithGuard(
+            SheetTreeView<RowData> tree,
+            Rect rect,
+            int rowId,
+            int columnIndex,
+            ISheetColumn column,
+            object rowData)
+        {
+            // NOTE: 非公開フィールドにアクセスするためリフレクションを使います。
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_cellDrawer",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var drawer = field.GetValue(tree);
+
+            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
+            var method = drawer.GetType().GetMethod(
+                "DrawCellWithGuard",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            method.Invoke(drawer, new object[] { rect, rowId, columnIndex, column, rowData });
+        }
+
+        private static int GetLoggedCellErrorCount(SheetTreeView<RowData> tree)
+        {
+            var drawer = GetCellDrawer(tree);
+            var field = drawer.GetType().GetField(
+                "_loggedCellErrors",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            var collection = field.GetValue(drawer);
+            var countProperty = collection.GetType().GetProperty("Count");
+            return (int)countProperty.GetValue(collection);
+        }
+
+        private static object GetCellDrawer(SheetTreeView<RowData> tree)
+        {
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_cellDrawer",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            return field.GetValue(tree);
+        }
     }
 }
-
-

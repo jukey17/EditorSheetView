@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
+using Jukey17Games.Utilities.EditorSheetView.Editor.Internal;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
@@ -10,6 +11,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     /// <summary>
     /// 行データを表形式で表示・編集するための <see cref="TreeView{T}"/> 実装です。
     /// </summary>
+    /// <remarks>
+    /// <see cref="ISheetColumn.DrawCell"/> で例外が発生した場合はセルにエラーアイコンを表示し、
+    /// 初回のみログに記録します。
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// private sealed class ThrowingColumn : ISheetColumn
+    /// {
+    ///     public void DrawCell(Rect rect, object rowData)
+    ///     {
+    ///         throw new InvalidOperationException("fail");
+    ///     }
+    ///
+    ///     public int Compare(object a, object b)
+    ///     {
+    ///         return 0;
+    ///     }
+    /// }
+    /// </code>
+    /// </example>
     public sealed class SheetTreeView<TRowData> : TreeView<int>
     {
         /// <summary>
@@ -58,6 +79,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetUndoHandler _undoHandler;
         private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
         private readonly MultiColumnHeader _multiColumnHeader;
+        private readonly SheetCellDrawer _cellDrawer;
         private bool _suppressSortingChanged;
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
@@ -71,18 +93,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="columnFactory">列生成ファクトリです。</param>
         /// <param name="undoHandler">Undo処理のハンドラです。</param>
         /// <param name="rowDataCloner">行の複製処理です。</param>
+        /// <param name="errorLogger">セル描画例外のログ出力コールバックです。指定しない場合は <see cref="Debug.LogError(object)"/> を使用します。</param>
         public SheetTreeView(
             TreeViewState<int> treeViewState,
             MultiColumnHeaderState multiColumnHeaderState,
             ISheetColumnFactory columnFactory,
             ISheetUndoHandler undoHandler,
-            ISheetRowDataCloner<TRowData> rowDataCloner)
+            ISheetRowDataCloner<TRowData> rowDataCloner,
+            Action<string> errorLogger = null)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _multiColumnHeader = multiColumnHeader;
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
             _rowDataCloner = rowDataCloner;
+            _cellDrawer = new SheetCellDrawer(GetColumnName, errorLogger);
 
             multiColumnHeader.sortingChanged += OnSortingChanged;
             multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
@@ -484,7 +509,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     var rect = args.GetCellRect(i);
                     var columnIndex = args.GetColumn(i);
                     var column = _columns[columnIndex];
-                    column.DrawCell(rect, item.Data);
+                    _cellDrawer.DrawCellWithGuard(rect, item.id, columnIndex, column, item.Data);
                 }
             }
             else
@@ -681,6 +706,23 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
 
             return row?.ToString() ?? string.Empty;
+        }
+
+        private string GetColumnName(int columnIndex)
+        {
+            var state = _multiColumnHeader.state;
+            if (state == null || state.columns == null || columnIndex < 0 || columnIndex >= state.columns.Length)
+            {
+                return $"Column {columnIndex}";
+            }
+
+            var content = state.columns[columnIndex]?.headerContent;
+            if (content == null || string.IsNullOrEmpty(content.text))
+            {
+                return $"Column {columnIndex}";
+            }
+
+            return content.text;
         }
 
         private sealed class RowItem : TreeViewItem<int>
