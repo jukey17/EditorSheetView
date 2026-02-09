@@ -71,6 +71,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             public void ApplySnapshot()
             {
             }
+
+            public void Dispose()
+            {
+            }
         }
 
         /// <summary>

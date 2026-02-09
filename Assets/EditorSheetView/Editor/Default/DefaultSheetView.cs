@@ -9,7 +9,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     /// <summary>
     /// 既定構成のシートビューを提供するクラスです。
     /// </summary>
-    public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler
+    public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler, IDisposable
     {
         private const float ButtonWidth = 120.0f;
         private const int DefaultUndoHistory = 64;
@@ -65,6 +65,33 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             _sheetViewState.Load();
             EnsureTreeView();
+        }
+
+        private void DisposeUndoResources()
+        {
+            if (TreeView != null)
+            {
+                TreeView.VisibleColumnsChanged -= OnVisibleColumnsChanged;
+                TreeView = null;
+            }
+
+            if (_undoBuffer != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_undoBuffer);
+                _undoBuffer = null;
+            }
+
+            if (_undoHandler != null)
+            {
+                _undoHandler.Dispose();
+                _undoHandler = null;
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            DisposeUndoResources();
         }
 
         /// <summary>

@@ -15,6 +15,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         private readonly ISheetUndoContext<TRowData> _context;
         private readonly int _maxHistory;
         private bool _isApplyingUndo;
+        private bool _isDisposed;
 
         /// <summary>
         /// Undo適用中かどうかを取得します。
@@ -48,7 +49,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// <param name="actionName">記録名です。</param>
         public void Record(string actionName)
         {
-            if (_isApplyingUndo || _buffer == null)
+            if (_isDisposed || _isApplyingUndo || _buffer == null)
             {
                 return;
             }
@@ -61,7 +62,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// </summary>
         public void CaptureSnapshot()
         {
-            if (_isApplyingUndo || _buffer == null || _serializer == null || _context == null)
+            if (_isDisposed || _isApplyingUndo || _buffer == null || _serializer == null || _context == null)
             {
                 return;
             }
@@ -83,7 +84,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// </summary>
         public void ApplySnapshot()
         {
-            if (_buffer == null || _serializer == null || _context == null)
+            if (_isDisposed || _buffer == null || _serializer == null || _context == null)
             {
                 return;
             }
@@ -179,6 +180,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
             _buffer.Head = nextHead;
             _buffer.Count = _maxHistory;
             _buffer.CurrentIndex = _buffer.Head;
+        }
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            UnityUndo.undoRedoPerformed -= ApplySnapshot;
+            _isDisposed = true;
         }
     }
 }

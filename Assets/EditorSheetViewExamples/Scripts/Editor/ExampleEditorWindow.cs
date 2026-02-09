@@ -107,6 +107,7 @@ namespace EditorSheetViewExamples.Editor
             Save();
             EditorPrefs.SetString(PathPrefsKey, _path);
             _sheetView?.SaveState();
+            _sheetView?.Dispose();
         }
 
         private void OnGUI()

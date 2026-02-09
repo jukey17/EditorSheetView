@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
@@ -67,7 +66,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             finally
             {
                 // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
-                Undo.undoRedoPerformed -= handler.ApplySnapshot;
+                handler.Dispose();
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }
@@ -104,7 +103,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             finally
             {
                 // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
-                Undo.undoRedoPerformed -= handler.ApplySnapshot;
+                handler.Dispose();
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }
@@ -180,7 +179,28 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             finally
             {
                 // NOTE: Undoイベントとバッファを解放して副作用を残さないようにします。
-                Undo.undoRedoPerformed -= handler.ApplySnapshot;
+                handler.Dispose();
+                UnityEngine.Object.DestroyImmediate(buffer);
+            }
+        }
+
+        /// <summary>
+        /// Disposeが複数回呼び出されても例外にならないことを確認します。
+        /// </summary>
+        [Test]
+        public void Dispose_CanBeCalledMultipleTimes()
+        {
+            var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
+            var serializer = new JsonSheetUndoSerializer<RowData>();
+            var handler = CreateHandler(buffer, serializer, () => Array.Empty<RowData>());
+
+            try
+            {
+                handler.Dispose();
+                handler.Dispose();
+            }
+            finally
+            {
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }

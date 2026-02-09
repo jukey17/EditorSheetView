@@ -1,9 +1,11 @@
+using System;
+
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
 {
     /// <summary>
     /// Undo処理の記録・適用を扱うためのインターフェースです。
     /// </summary>
-    public interface ISheetUndoHandler
+    public interface ISheetUndoHandler : IDisposable
     {
         /// <summary>
         /// Undo記録を開始します。
