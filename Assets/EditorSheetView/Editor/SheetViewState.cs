@@ -13,6 +13,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// ツリービュー状態を取得します。
         /// </summary>
         public TreeViewState<int> TreeViewState { get; private set; }
+
         /// <summary>
         /// マルチカラムヘッダー状態を取得します。
         /// </summary>
@@ -57,32 +58,39 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             {
                 var key = GeneratePrefsKey(nameof(TreeViewState));
+                TreeViewState ??= new TreeViewState<int>();
                 if (EditorPrefs.HasKey(key))
                 {
                     var json = EditorPrefs.GetString(key);
-                    TreeViewState = JsonUtility.FromJson<TreeViewState<int>>(json);
+                    // NOTE: 参照を維持するため既存インスタンスへ上書きします。
+                    EditorJsonUtility.FromJsonOverwrite(json, TreeViewState);
                 }
                 else
                 {
-                    TreeViewState = new TreeViewState<int>();
+                    var json = JsonUtility.ToJson(new TreeViewState<int>());
+                    EditorJsonUtility.FromJsonOverwrite(json, TreeViewState);
                 }
             }
             {
                 var columns = _columnFactory.CreateMultiColumnHeaderStateColumns<TRowData>();
                 var current = new MultiColumnHeaderState(columns);
+                ColumnHeaderState ??= new MultiColumnHeaderState(columns);
+                if (MultiColumnHeaderState.CanOverwriteSerializedFields(current, ColumnHeaderState))
+                {
+                    MultiColumnHeaderState.OverwriteSerializedFields(current, ColumnHeaderState);
+                }
+
                 var key = GeneratePrefsKey(nameof(ColumnHeaderState));
                 if (EditorPrefs.HasKey(key))
                 {
                     var json = EditorPrefs.GetString(key);
                     var saved = JsonUtility.FromJson<MultiColumnHeaderState>(json);
 
-                    if (MultiColumnHeaderState.CanOverwriteSerializedFields(saved, current))
+                    if (MultiColumnHeaderState.CanOverwriteSerializedFields(saved, ColumnHeaderState))
                     {
-                        MultiColumnHeaderState.OverwriteSerializedFields(saved, current);
+                        MultiColumnHeaderState.OverwriteSerializedFields(saved, ColumnHeaderState);
                     }
                 }
-
-                ColumnHeaderState = current;
             }
         }
 

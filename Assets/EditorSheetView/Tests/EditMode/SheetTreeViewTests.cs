@@ -224,6 +224,24 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
 
         /// <summary>
+        /// 表示状態の反映時にソート状態が行順へ適用されることを確認します。
+        /// </summary>
+        [Test]
+        public void ApplyViewStateIfDirty_UsesSortStateToOrderRows()
+        {
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+
+            tree.SetSortState(0, true);
+            tree.MarkViewStateDirty();
+            InvokeApplyViewStateIfDirty(tree);
+
+            Assert.That(tree.GetRow(0).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRow(1).Id, Is.EqualTo(2));
+        }
+
+        /// <summary>
         /// 複製処理が注入されたものが利用されることを確認します。
         /// </summary>
         [Test]
@@ -305,11 +323,31 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
         private static MultiColumnHeader GetHeader(SheetTreeView<RowData> tree)
         {
-            // NOTE: 非公開フィールドにアクセスするためリフレクションを使います。
-            var field = typeof(SheetTreeView<RowData>).GetField(
-                "_multiColumnHeader",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            return (MultiColumnHeader)field.GetValue(tree);
+            // NOTE: Unity側の実装差分に備えてMultiColumnHeader型を探索します。
+            var type = tree.GetType();
+            while (type != null)
+            {
+                var fields = type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                foreach (var field in fields)
+                {
+                    if (field.FieldType == typeof(MultiColumnHeader))
+                    {
+                        return (MultiColumnHeader)field.GetValue(tree);
+                    }
+                }
+
+                var property = type.GetProperty(
+                    "multiColumnHeader",
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (property != null && property.PropertyType == typeof(MultiColumnHeader))
+                {
+                    return (MultiColumnHeader)property.GetValue(tree);
+                }
+
+                type = type.BaseType;
+            }
+
+            throw new InvalidOperationException("MultiColumnHeaderの取得に失敗しました。");
         }
 
         private static void InvokeSortingChanged(SheetTreeView<RowData> tree, MultiColumnHeader header)
@@ -319,6 +357,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 "OnSortingChanged",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             method.Invoke(tree, new object[] { header });
+        }
+
+        private static void InvokeApplyViewStateIfDirty(SheetTreeView<RowData> tree)
+        {
+            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
+            var method = typeof(SheetTreeView<RowData>).GetMethod(
+                "ApplyViewStateIfDirty",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(tree, null);
         }
 
         private static void InvokeDuplicateRow(SheetTreeView<RowData> tree, int id)

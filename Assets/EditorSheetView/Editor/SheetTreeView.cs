@@ -78,8 +78,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetColumn[] _columns;
         private readonly ISheetUndoHandler _undoHandler;
         private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
-        private readonly MultiColumnHeader _multiColumnHeader;
         private readonly SheetCellDrawer _cellDrawer;
+        private bool _isViewStateDirty;
         private bool _suppressSortingChanged;
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
@@ -103,7 +103,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             Action<string> errorLogger = null)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
-            _multiColumnHeader = multiColumnHeader;
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
             _rowDataCloner = rowDataCloner;
@@ -285,11 +284,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         public void DrawExpand()
         {
+            ApplyViewStateIfDirty();
             var rect = EditorGUILayout.GetControlRect(
                 false,
                 GUILayout.ExpandWidth(true),
                 GUILayout.ExpandHeight(true));
             OnGUI(rect);
+        }
+
+        /// <summary>
+        /// 表示状態の更新を次回描画で反映するように通知します。
+        /// </summary>
+        public void MarkViewStateDirty()
+        {
+            _isViewStateDirty = true;
         }
 
         /// <summary>
@@ -320,13 +328,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>列インデックスと昇順フラグを返却します。</returns>
         public (int columnIndex, bool ascending) GetSortState()
         {
-            var index = _multiColumnHeader.sortedColumnIndex;
-            if (index < 0 || index >= _columns.Length)
+            var columnHeaderState = multiColumnHeader.state;
+            if (columnHeaderState?.columns == null)
             {
                 return (-1, true);
             }
 
-            return (index, _multiColumnHeader.IsSortedAscending(index));
+            var index = columnHeaderState.sortedColumnIndex;
+            if (index < 0 || index >= _columns.Length || index >= columnHeaderState.columns.Length)
+            {
+                return (-1, true);
+            }
+
+            var ascending = columnHeaderState.columns[index].sortedAscending;
+            return (index, ascending);
         }
 
         /// <summary>
@@ -342,11 +357,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 if (columnIndex < 0 || columnIndex >= _columns.Length)
                 {
-                    _multiColumnHeader.sortedColumnIndex = -1;
+                    multiColumnHeader.sortedColumnIndex = -1;
+                    SyncSortState(-1, true);
                     return;
                 }
 
-                _multiColumnHeader.SetSorting(columnIndex, ascending);
+                multiColumnHeader.SetSorting(columnIndex, ascending);
+                SyncSortState(columnIndex, ascending);
             }
             finally
             {
@@ -643,25 +660,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 return;
             }
 
-            _undoHandler?.Record("Sort");
             var sortedColumnIndex = header.sortedColumnIndex;
             if (sortedColumnIndex < 0 || sortedColumnIndex >= _columns.Length)
             {
+                SyncSortState(-1, true);
                 return;
             }
 
-            var column = _columns[sortedColumnIndex];
             var ascending = header.IsSortedAscending(sortedColumnIndex);
+            SyncSortState(sortedColumnIndex, ascending);
 
-            // NOTE: 列ごとの比較規則に従って並び替えます。
-            _rows.Sort((a, b) =>
-            {
-                var result = column.Compare(a.Data, b.Data);
-                return ascending ? result : -result;
-            });
-
-            Reload();
-            _undoHandler?.CaptureSnapshot();
+            SortRows(sortedColumnIndex, ascending, true, true);
         }
 
         private void OnVisibleColumnsChanged(MultiColumnHeader header)
@@ -710,19 +719,94 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private string GetColumnName(int columnIndex)
         {
-            var state = _multiColumnHeader.state;
-            if (state == null || state.columns == null || columnIndex < 0 || columnIndex >= state.columns.Length)
+            var columnHeaderState = multiColumnHeader.state;
+            if (columnHeaderState?.columns == null || columnIndex < 0 || columnIndex >= columnHeaderState.columns.Length)
             {
                 return $"Column {columnIndex}";
             }
 
-            var content = state.columns[columnIndex]?.headerContent;
+            var content = columnHeaderState.columns[columnIndex]?.headerContent;
             if (content == null || string.IsNullOrEmpty(content.text))
             {
                 return $"Column {columnIndex}";
             }
 
             return content.text;
+        }
+
+        private void ApplyViewStateIfDirty()
+        {
+            if (!_isViewStateDirty)
+            {
+                return;
+            }
+
+            _isViewStateDirty = false;
+            ApplySortStateFromHeader();
+            Reload();
+
+            var selection = state.selectedIDs;
+            SetSelectionArray(selection?.ToArray());
+        }
+
+        private void ApplySortStateFromHeader()
+        {
+            var sort = GetSortState();
+            if (sort.columnIndex < 0)
+            {
+                return;
+            }
+
+            SortRows(sort.columnIndex, sort.ascending, false, false);
+        }
+
+        private void SyncSortState(int columnIndex, bool ascending)
+        {
+            var columnHeaderState = multiColumnHeader.state;
+            if (columnHeaderState?.columns == null)
+            {
+                return;
+            }
+
+            if (columnIndex < 0 || columnIndex >= columnHeaderState.columns.Length)
+            {
+                columnHeaderState.sortedColumnIndex = -1;
+                return;
+            }
+
+            columnHeaderState.sortedColumnIndex = columnIndex;
+            columnHeaderState.columns[columnIndex].sortedAscending = ascending;
+        }
+
+        private void SortRows(int columnIndex, bool ascending, bool reload, bool recordUndo)
+        {
+            if (columnIndex < 0 || columnIndex >= _columns.Length)
+            {
+                return;
+            }
+
+            if (recordUndo)
+            {
+                _undoHandler?.Record("Sort");
+            }
+
+            var column = _columns[columnIndex];
+            // NOTE: 列ごとの比較規則に従って並び替えます。
+            _rows.Sort((a, b) =>
+            {
+                var result = column.Compare(a.Data, b.Data);
+                return ascending ? result : -result;
+            });
+
+            if (reload)
+            {
+                Reload();
+            }
+
+            if (recordUndo)
+            {
+                _undoHandler?.CaptureSnapshot();
+            }
         }
 
         private sealed class RowItem : TreeViewItem<int>

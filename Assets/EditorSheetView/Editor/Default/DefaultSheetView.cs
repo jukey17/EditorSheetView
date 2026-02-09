@@ -14,11 +14,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private const float ButtonWidth = 120.0f;
         private const int DefaultUndoHistory = 64;
 
-        /// <summary>
-        /// 内部で使用しているツリービューを取得します。
-        /// </summary>
-        public SheetTreeView<TRowData> TreeView { get; private set; }
-
+        private SheetTreeView<TRowData> _treeView;
         private readonly ISheetRowDataFactory<TRowData> _rowDataFactory;
         private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
@@ -35,16 +31,19 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         /// <param name="rowDataFactory">行データ生成ファクトリです。</param>
         /// <param name="rowDataCloner">行の複製処理です。</param>
+        /// <param name="undoSerializer">Undo用シリアライザです。</param>
         /// <param name="uniqueKey">状態保存に使う一意キーです。</param>
         public DefaultSheetView(
             ISheetRowDataFactory<TRowData> rowDataFactory,
             ISheetRowDataCloner<TRowData> rowDataCloner = null,
+            ISheetUndoSerializer<TRowData> undoSerializer = null,
             string uniqueKey = null)
         {
             _rowDataFactory = rowDataFactory;
             _rowDataCloner = rowDataCloner ?? new JsonSheetRowDataCloner<TRowData>();
             var drawerFactory = new DefaultSheetCellEditorFactory();
             _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
+            _undoSerializer = undoSerializer;
 
             var stateKey = uniqueKey ?? rowDataFactory.GetType().FullName;
             _sheetViewState = new SheetViewState<TRowData>(_columnFactory, stateKey);
@@ -65,14 +64,58 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             _sheetViewState.Load();
             EnsureTreeView();
+            _treeView.MarkViewStateDirty();
+        }
+
+        /// <summary>
+        /// 現在の行数を取得します。
+        /// </summary>
+        public int RowCount
+        {
+            get
+            {
+                EnsureTreeView();
+                return _treeView.RowCount;
+            }
+        }
+
+        /// <summary>
+        /// 行データを配列化して取得します。
+        /// </summary>
+        /// <returns>行データ配列を返却します。</returns>
+        public TRowData[] ToArray()
+        {
+            EnsureTreeView();
+            return _treeView.ToArray();
+        }
+
+        /// <summary>
+        /// 行データを複数件追加します。
+        /// </summary>
+        /// <param name="rows">追加する行データ列挙です。</param>
+        /// <param name="reload">追加後に再読み込みするかどうかです。</param>
+        public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
+        {
+            EnsureTreeView();
+            _treeView.AddRangeRows(rows, reload);
+        }
+
+        /// <summary>
+        /// すべての行を削除します。
+        /// </summary>
+        /// <param name="reload">削除後に再読み込みするかどうかです。</param>
+        public void ClearRows(bool reload = true)
+        {
+            EnsureTreeView();
+            _treeView.ClearRows(reload);
         }
 
         private void DisposeUndoResources()
         {
-            if (TreeView != null)
+            if (_treeView != null)
             {
-                TreeView.VisibleColumnsChanged -= OnVisibleColumnsChanged;
-                TreeView = null;
+                _treeView.VisibleColumnsChanged -= OnVisibleColumnsChanged;
+                _treeView = null;
             }
 
             if (_undoBuffer != null)
@@ -101,7 +144,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void SetSearchFilter(Func<TRowData, string, bool> filter)
         {
             _searchFilter = filter;
-            TreeView?.SetSearchFilter(filter);
+            _treeView?.SetSearchFilter(filter);
         }
 
         /// <summary>
@@ -111,16 +154,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void SetSearchTextProvider(Func<TRowData, string> provider)
         {
             _searchTextProvider = provider;
-            TreeView?.SetSearchTextProvider(provider);
-        }
-
-        /// <summary>
-        /// Undo用のシリアライザを設定します。
-        /// </summary>
-        /// <param name="serializer">Undo用シリアライザです。</param>
-        public void SetUndoSerializer(ISheetUndoSerializer<TRowData> serializer)
-        {
-            _undoSerializer = serializer;
+            _treeView?.SetSearchTextProvider(provider);
         }
 
         /// <summary>
@@ -128,7 +162,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         public void Draw()
         {
-            if (TreeView == null)
+            if (_treeView == null)
             {
                 return;
             }
@@ -143,36 +177,36 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     {
                         _undoHandler?.Record("Search");
                         _searchString = newSearch;
-                        TreeView.searchString = _searchString;
-                        TreeView.Reload();
+                        _treeView.searchString = _searchString;
+                        _treeView.Reload();
                         _undoHandler?.CaptureSnapshot();
                     }
                 }
 
-                TreeView.DrawExpand();
+                _treeView.DrawExpand();
 
                 using (new GUILayout.HorizontalScope())
                 {
-                    var selectionCount = TreeView.GetSelectionArray().Length;
+                    var selectionCount = _treeView.GetSelectionArray().Length;
                     var removeLabel = $"Remove Selected ({selectionCount})";
                     GUILayout.FlexibleSpace();
 
                     if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
                     {
-                        TreeView.AddRow(_rowDataFactory.CreateDefault());
+                        _treeView.AddRow(_rowDataFactory.CreateDefault());
                     }
 
                     using (new EditorGUI.DisabledScope(selectionCount == 0))
                     {
                         if (GUILayout.Button(removeLabel, GUILayout.MinWidth(ButtonWidth)))
                         {
-                            TreeView.RemoveSelectedRows();
+                            _treeView.RemoveSelectedRows();
                         }
                     }
 
                     if (GUILayout.Button("Clear", GUILayout.Width(ButtonWidth)))
                     {
-                        TreeView.ClearRows();
+                        _treeView.ClearRows();
                     }
                 }
             }
@@ -180,7 +214,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private void EnsureTreeView()
         {
-            if (TreeView != null)
+            if (_treeView != null)
             {
                 return;
             }
@@ -204,21 +238,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             _undoHandler = undoHandler;
 
-            TreeView = new SheetTreeView<TRowData>(
+            _treeView = new SheetTreeView<TRowData>(
                 _sheetViewState.TreeViewState,
                 _sheetViewState.ColumnHeaderState,
                 _columnFactory,
                 _undoHandler,
                 _rowDataCloner);
-            TreeView.VisibleColumnsChanged += OnVisibleColumnsChanged;
+            _treeView.VisibleColumnsChanged += OnVisibleColumnsChanged;
             if (_searchFilter != null)
             {
-                TreeView.SetSearchFilter(_searchFilter);
+                _treeView.SetSearchFilter(_searchFilter);
             }
 
             if (_searchTextProvider != null)
             {
-                TreeView.SetSearchTextProvider(_searchTextProvider);
+                _treeView.SetSearchTextProvider(_searchTextProvider);
             }
 
             _undoHandler.CaptureSnapshot();
@@ -228,16 +262,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             if (removeRowData is TRowData rowData)
             {
-                TreeView?.RemoveRow(rowData);
+                _treeView?.RemoveRow(rowData);
             }
         }
 
         private void SetSearchString(string value)
         {
             _searchString = value ?? string.Empty;
-            if (TreeView != null)
+            if (_treeView != null)
             {
-                TreeView.searchString = _searchString;
+                _treeView.searchString = _searchString;
             }
         }
 
@@ -257,7 +291,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             public SheetUndoState<TRowData> CaptureState()
             {
-                var treeView = _owner.TreeView;
+                var treeView = _owner._treeView;
                 // NOTE: TreeViewが未生成の場合も想定して空配列を用意します。
                 var rows = treeView?.ToArray() ?? Array.Empty<TRowData>();
                 var rowIds = treeView?.GetRowIdArray() ?? Array.Empty<int>();
@@ -280,7 +314,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     return;
                 }
 
-                var treeView = _owner.TreeView;
+                var treeView = _owner._treeView;
                 if (treeView == null)
                 {
                     return;

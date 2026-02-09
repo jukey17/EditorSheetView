@@ -46,7 +46,7 @@ namespace EditorSheetViewExamples.Editor
                     new GradientAlphaKey(1.0f, 1.0f)
                 });
             return new ExampleData(
-                _sheetView.TreeView.RowCount,
+                _sheetView.RowCount,
                 "",
                 false,
                 default,
@@ -73,7 +73,7 @@ namespace EditorSheetViewExamples.Editor
 
         private void Save()
         {
-            var dataList = new ExampleDataList(_sheetView.TreeView.ToArray());
+            var dataList = new ExampleDataList(_sheetView.ToArray());
             var json = dataList.ToJson();
             File.WriteAllText(_path, json);
             AssetDatabase.Refresh();
@@ -83,15 +83,17 @@ namespace EditorSheetViewExamples.Editor
         {
             var json = File.ReadAllText(_path);
             var dataList = ExampleDataList.FromJson(json);
-            _sheetView.TreeView.ClearRows(false);
-            _sheetView.TreeView.AddRangeRows(dataList.Rows);
+            _sheetView.ClearRows(false);
+            _sheetView.AddRangeRows(dataList.Rows);
             AssetDatabase.Refresh();
         }
 
         private void OnEnable()
         {
-            _sheetView ??= new DefaultSheetView<ExampleData>(this, new ExampleDataRowDataCloner());
-            _sheetView.SetUndoSerializer(new ExampleDataUndoSerializer());
+            _sheetView ??= new DefaultSheetView<ExampleData>(
+                this,
+                new ExampleDataRowDataCloner(),
+                new ExampleDataUndoSerializer());
             _sheetView.SetSearchTextProvider(row =>
                 $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
                 $"{row.IntValue} {row.FloatValue} {row.DoubleValue}");
