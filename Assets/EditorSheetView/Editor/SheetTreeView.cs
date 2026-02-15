@@ -39,19 +39,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>行データ配列を返却します。</returns>
         public TRowData[] ToArray()
         {
-            var result = new TRowData[_rows.Count];
-            for (var i = 0; i < _rows.Count; i++)
-            {
-                result[i] = _rows[i].Data;
-            }
-
-            return result;
+            return _rowStore.ToArray();
         }
 
         /// <summary>
         /// 現在の行数を取得します。
         /// </summary>
-        public int RowCount => _rows.Count;
+        public int RowCount => _rowStore.RowCount;
 
         /// <summary>
         /// 列の表示状態が変更されたときに通知されます。
@@ -70,20 +64,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>行データを返却します。</returns>
         public TRowData GetRow(int index)
         {
-            return _rows[index].Data;
+            return _rowStore.GetRow(index);
         }
 
-        private readonly List<RowEntry> _rows = new();
-        private readonly Dictionary<int, int> _idLookup = new();
+        private readonly SheetRowStore<TRowData> _rowStore;
         private readonly ISheetColumn[] _columns;
         private readonly ISheetUndoHandler _undoHandler;
-        private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
         private readonly SheetCellDrawer _cellDrawer;
-        private bool _isViewStateDirty;
-        private bool _suppressSortingChanged;
+        private readonly SheetSortStateController<TRowData> _sortStateController;
+        private readonly SheetRowContextMenuActions<TRowData> _rowContextMenuActions;
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
-        private int _nextRowId;
 
         /// <summary>
         /// ツリービューを初期化します。
@@ -105,8 +96,19 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         {
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
-            _rowDataCloner = rowDataCloner;
+            _rowStore = new SheetRowStore<TRowData>();
             _cellDrawer = new SheetCellDrawer(GetColumnName, errorLogger);
+            _sortStateController = new SheetSortStateController<TRowData>(
+                multiColumnHeader,
+                _columns,
+                _rowStore,
+                _undoHandler,
+                Reload);
+            _rowContextMenuActions = new SheetRowContextMenuActions<TRowData>(
+                _rowStore,
+                rowDataCloner,
+                _undoHandler,
+                Reload);
 
             multiColumnHeader.sortingChanged += OnSortingChanged;
             multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
@@ -122,7 +124,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void AddRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Add Row");
-            _rows.Add(new RowEntry(row, GenerateRowId()));
+            _rowStore.AddRow(row);
             if (reload)
             {
                 Reload();
@@ -139,13 +141,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
         {
             _undoHandler?.Record("Add Rows");
-            if (rows != null)
-            {
-                foreach (var row in rows)
-                {
-                    _rows.Add(new RowEntry(row, GenerateRowId()));
-                }
-            }
+            _rowStore.AddRangeRows(rows);
 
             if (reload)
             {
@@ -163,16 +159,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         public void RemoveRow(TRowData row, bool reload = true)
         {
             _undoHandler?.Record("Remove Row");
-
-            var comparer = EqualityComparer<TRowData>.Default;
-            for (var i = 0; i < _rows.Count; i++)
-            {
-                if (comparer.Equals(_rows[i].Data, row))
-                {
-                    _rows.RemoveAt(i);
-                    break;
-                }
-            }
+            _rowStore.RemoveRow(row);
 
             if (reload)
             {
@@ -196,17 +183,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             }
 
             _undoHandler?.Record("Remove Selected");
-
-            BuildIdLookup();
-
-            var indicesToRemove = new List<int>();
-            foreach (var id in selection)
-            {
-                if (_idLookup.TryGetValue(id, out var index))
-                {
-                    indicesToRemove.Add(index);
-                }
-            }
+            var indicesToRemove = _rowStore.CollectIndicesByRowIds(selection);
 
             if (indicesToRemove.Count == 0)
             {
@@ -215,13 +192,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             indicesToRemove.Sort();
 
-            var removedCount = 0;
-            // NOTE: 削除時のインデックスずれを防ぐため後ろから削除します。
-            for (var i = indicesToRemove.Count - 1; i >= 0; i--)
-            {
-                _rows.RemoveAt(indicesToRemove[i]);
-                removedCount++;
-            }
+            var removedCount = _rowStore.RemoveRowsByIndices(indicesToRemove);
 
             if (reload && removedCount > 0)
             {
@@ -243,13 +214,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="reload">削除後に再読み込みするかどうかです。</param>
         public void ClearRows(bool reload = true)
         {
-            var hadRows = _rows.Count > 0;
+            var hadRows = _rowStore.RowCount > 0;
             if (hadRows)
             {
                 _undoHandler?.Record("Clear");
             }
 
-            _rows.Clear();
+            _rowStore.ClearRows();
             if (reload)
             {
                 Reload();
@@ -297,7 +268,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         public void MarkViewStateDirty()
         {
-            _isViewStateDirty = true;
+            _sortStateController.MarkViewStateDirty();
         }
 
         /// <summary>
@@ -307,14 +278,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
         public void SetRows(List<TRowData> rows, bool reload = true)
         {
-            _rows.Clear();
-            if (rows != null)
-            {
-                foreach (var row in rows)
-                {
-                    _rows.Add(new RowEntry(row, GenerateRowId()));
-                }
-            }
+            _rowStore.SetRows(rows);
 
             if (reload)
             {
@@ -328,20 +292,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>列インデックスと昇順フラグを返却します。</returns>
         public (int columnIndex, bool ascending) GetSortState()
         {
-            var columnHeaderState = multiColumnHeader.state;
-            if (columnHeaderState?.columns == null)
-            {
-                return (-1, true);
-            }
-
-            var index = columnHeaderState.sortedColumnIndex;
-            if (index < 0 || index >= _columns.Length || index >= columnHeaderState.columns.Length)
-            {
-                return (-1, true);
-            }
-
-            var ascending = columnHeaderState.columns[index].sortedAscending;
-            return (index, ascending);
+            return _sortStateController.GetSortState();
         }
 
         /// <summary>
@@ -351,24 +302,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="ascending">昇順かどうかです。</param>
         public void SetSortState(int columnIndex, bool ascending)
         {
-            // NOTE: sortingChangedの再入を抑止します。
-            _suppressSortingChanged = true;
-            try
-            {
-                if (columnIndex < 0 || columnIndex >= _columns.Length)
-                {
-                    multiColumnHeader.sortedColumnIndex = -1;
-                    SyncSortState(-1, true);
-                    return;
-                }
-
-                multiColumnHeader.SetSorting(columnIndex, ascending);
-                SyncSortState(columnIndex, ascending);
-            }
-            finally
-            {
-                _suppressSortingChanged = false;
-            }
+            _sortStateController.SetSortState(columnIndex, ascending);
         }
 
         /// <summary>
@@ -415,38 +349,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
         public void SetRows(List<TRowData> rows, List<int> rowIds, bool reload = true)
         {
-            _rows.Clear();
-            if (rows != null)
-            {
-                if (rowIds != null && rowIds.Count == rows.Count)
-                {
-                    var maxId = _nextRowId;
-                    for (var i = 0; i < rows.Count; i++)
-                    {
-                        var id = rowIds[i];
-                        _rows.Add(new RowEntry(rows[i], id));
-                        if (id > maxId)
-                        {
-                            maxId = id;
-                        }
-                    }
-
-                    _nextRowId = maxId;
-                }
-                else
-                {
-                    if (rowIds is { Count: > 0 })
-                    {
-                        Debug.LogWarning("Row id count does not match row count. Generating new ids.");
-                    }
-
-                    // NOTE: 行IDが不整合な場合は再生成して整合性を保ちます。
-                    foreach (var row in rows)
-                    {
-                        _rows.Add(new RowEntry(row, GenerateRowId()));
-                    }
-                }
-            }
+            _rowStore.SetRows(rows, rowIds);
 
             if (reload)
             {
@@ -460,13 +363,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <returns>行ID配列を返却します。</returns>
         public int[] GetRowIdArray()
         {
-            var result = new int[_rows.Count];
-            for (var i = 0; i < _rows.Count; i++)
-            {
-                result[i] = _rows[i].Id;
-            }
-
-            return result;
+            return _rowStore.GetRowIdArray();
         }
 
         protected override bool CanMultiSelect(TreeViewItem<int> item)
@@ -480,19 +377,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             var root = new TreeViewItem<int>(0, -1, "root");
 
             // NOTE: 行IDからインデックスを引けるように辞書を更新します。
-            BuildIdLookup();
+            _rowStore.BuildIdLookup();
 
-            var items = new List<TreeViewItem<int>>(_rows.Count);
-            for (var i = 0; i < _rows.Count; i++)
+            var rows = _rowStore.Entries;
+            var items = new List<TreeViewItem<int>>(rows.Count);
+            for (var i = 0; i < rows.Count; i++)
             {
-                var rowId = _rows[i].Id;
-                if (!_idLookup.TryGetValue(rowId, out var primaryIndex) || primaryIndex != i)
+                var rowId = rows[i].Id;
+                if (!_rowStore.TryGetPrimaryIndex(rowId, out var primaryIndex) || primaryIndex != i)
                 {
                     // NOTE: 重複IDの2件目以降は表示対象外とします。
                     continue;
                 }
 
-                var row = _rows[i].Data;
+                var row = rows[i].Data;
                 var searchText = GetSearchText(row);
                 if (!string.IsNullOrEmpty(searchString))
                 {
@@ -537,14 +435,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         protected override void ContextClickedItem(int id)
         {
-            if (!TryGetRowIndex(id, out _))
+            if (!_rowStore.TryGetRowIndex(id, out _))
             {
                 return;
             }
 
             var selection = GetSelection();
             var useSelection = selection is { Count: > 1 }
-                               && SelectionContains(selection, id);
+                               && SheetRowContextMenuActions<TRowData>.SelectionContains(selection, id);
 
             var menu = new GenericMenu();
             menu.AddItem(new GUIContent("Duplicate"), false, () =>
@@ -572,139 +470,28 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private void DuplicateRow(int id)
         {
-            if (!TryGetRowIndex(id, out var index))
-            {
-                return;
-            }
-
-            _undoHandler?.Record("Duplicate");
-            var copy = _rowDataCloner.Clone(_rows[index].Data);
-            _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
-            Reload();
-            _undoHandler?.CaptureSnapshot();
+            _rowContextMenuActions.DuplicateRow(id);
         }
 
         private void DuplicateSelectedRows(IList<int> selection)
         {
-            if (selection == null || selection.Count == 0)
-            {
-                return;
-            }
-
-            BuildIdLookup();
-
-            var indicesToDuplicate = new List<int>();
-            foreach (var id in selection)
-            {
-                if (_idLookup.TryGetValue(id, out var index))
-                {
-                    indicesToDuplicate.Add(index);
-                }
-            }
-
-            if (indicesToDuplicate.Count == 0)
-            {
-                return;
-            }
-
-            indicesToDuplicate.Sort();
-
-            _undoHandler?.Record("Duplicate");
-            // NOTE: 追加位置のずれを防ぐため後ろから複製します。
-            for (var i = indicesToDuplicate.Count - 1; i >= 0; i--)
-            {
-                var index = indicesToDuplicate[i];
-                var copy = _rowDataCloner.Clone(_rows[index].Data);
-                _rows.Insert(index + 1, new RowEntry(copy, GenerateRowId()));
-            }
-
-            Reload();
-            _undoHandler?.CaptureSnapshot();
+            _rowContextMenuActions.DuplicateSelectedRows(selection);
         }
 
         private void DeleteRow(int id)
         {
-            if (!TryGetRowIndex(id, out var index))
-            {
-                return;
-            }
-
-            _undoHandler?.Record("Delete");
-            _rows.RemoveAt(index);
-            Reload();
-            _undoHandler?.CaptureSnapshot();
-        }
-
-        private static bool SelectionContains(IList<int> selection, int id)
-        {
-            if (selection == null)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < selection.Count; i++)
-            {
-                if (selection[i] == id)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            _rowContextMenuActions.DeleteRow(id);
         }
 
         private void OnSortingChanged(MultiColumnHeader header)
         {
-            if (_suppressSortingChanged)
-            {
-                return;
-            }
-
-            var sortedColumnIndex = header.sortedColumnIndex;
-            if (sortedColumnIndex < 0 || sortedColumnIndex >= _columns.Length)
-            {
-                SyncSortState(-1, true);
-                return;
-            }
-
-            var ascending = header.IsSortedAscending(sortedColumnIndex);
-            SyncSortState(sortedColumnIndex, ascending);
-
-            SortRows(sortedColumnIndex, ascending, true, true);
+            _sortStateController.OnSortingChanged(header);
         }
 
         private void OnVisibleColumnsChanged(MultiColumnHeader header)
         {
             Reload();
             VisibleColumnsChanged?.Invoke();
-        }
-
-        private int GenerateRowId()
-        {
-            return ++_nextRowId;
-        }
-
-        private bool TryGetRowIndex(int id, out int index)
-        {
-            BuildIdLookup();
-            return _idLookup.TryGetValue(id, out index);
-        }
-
-        private void BuildIdLookup()
-        {
-            _idLookup.Clear();
-
-            for (var i = 0; i < _rows.Count; i++)
-            {
-                var id = _rows[i].Id;
-                if (_idLookup.TryAdd(id, i))
-                {
-                    continue;
-                }
-
-                // WARN: 重複IDは表示や選択の整合性が崩れるため警告します。
-                Debug.LogError($"Duplicate row id detected: {id}");
-            }
         }
 
         private string GetSearchText(TRowData row)
@@ -736,77 +523,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private void ApplyViewStateIfDirty()
         {
-            if (!_isViewStateDirty)
-            {
-                return;
-            }
-
-            _isViewStateDirty = false;
-            ApplySortStateFromHeader();
-            Reload();
-
-            var selection = state.selectedIDs;
-            SetSelectionArray(selection?.ToArray());
-        }
-
-        private void ApplySortStateFromHeader()
-        {
-            var sort = GetSortState();
-            if (sort.columnIndex < 0)
-            {
-                return;
-            }
-
-            SortRows(sort.columnIndex, sort.ascending, false, false);
-        }
-
-        private void SyncSortState(int columnIndex, bool ascending)
-        {
-            var columnHeaderState = multiColumnHeader.state;
-            if (columnHeaderState?.columns == null)
-            {
-                return;
-            }
-
-            if (columnIndex < 0 || columnIndex >= columnHeaderState.columns.Length)
-            {
-                columnHeaderState.sortedColumnIndex = -1;
-                return;
-            }
-
-            columnHeaderState.sortedColumnIndex = columnIndex;
-            columnHeaderState.columns[columnIndex].sortedAscending = ascending;
-        }
-
-        private void SortRows(int columnIndex, bool ascending, bool reload, bool recordUndo)
-        {
-            if (columnIndex < 0 || columnIndex >= _columns.Length)
-            {
-                return;
-            }
-
-            if (recordUndo)
-            {
-                _undoHandler?.Record("Sort");
-            }
-
-            var column = _columns[columnIndex];
-            // NOTE: 列ごとの比較規則に従って並び替えます。
-            _rows.Sort((a, b) =>
-            {
-                var result = column.Compare(a.Data, b.Data);
-                return ascending ? result : -result;
-            });
-
-            if (reload)
-            {
-                Reload();
-            }
-
-            if (recordUndo)
-            {
-                _undoHandler?.CaptureSnapshot();
-            }
+            _sortStateController.ApplyViewStateIfDirty(
+                () => state.selectedIDs?.ToArray(),
+                SetSelectionArray);
         }
 
         private sealed class RowItem : TreeViewItem<int>
@@ -817,18 +536,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             {
                 Data = data;
                 this.displayName = displayName ?? string.Empty;
-            }
-        }
-
-        private struct RowEntry
-        {
-            public readonly TRowData Data;
-            public readonly int Id;
-
-            public RowEntry(TRowData data, int id)
-            {
-                Data = data;
-                Id = id;
             }
         }
     }

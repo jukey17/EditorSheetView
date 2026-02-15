@@ -261,6 +261,31 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
 
         /// <summary>
+        /// 複数選択の複製で各行が順序を保って挿入されることを確認します。
+        /// </summary>
+        [Test]
+        public void DuplicateSelectedRows_DuplicatesSelectionInOrder()
+        {
+            var cloner = new TestRowDataCloner();
+            var tree = CreateTreeView(cloner);
+            tree.AddRow(new RowData { Id = 1, Name = "one" });
+            tree.AddRow(new RowData { Id = 2, Name = "two" });
+            tree.AddRow(new RowData { Id = 3, Name = "three" });
+
+            var root = BuildRoot(tree);
+            var selection = new List<int> { root.children[0].id, root.children[2].id };
+            InvokeDuplicateSelectedRows(tree, selection);
+
+            Assert.That(cloner.CalledCount, Is.EqualTo(2));
+            Assert.That(tree.RowCount, Is.EqualTo(5));
+            Assert.That(tree.GetRow(0).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRow(1).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRow(2).Id, Is.EqualTo(2));
+            Assert.That(tree.GetRow(3).Id, Is.EqualTo(3));
+            Assert.That(tree.GetRow(4).Id, Is.EqualTo(3));
+        }
+
+        /// <summary>
         /// セル描画例外が抑止され、成功時にログ抑制が解除されることを確認します。
         /// </summary>
         [Test]
@@ -375,6 +400,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 "DuplicateRow",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             method.Invoke(tree, new object[] { id });
+        }
+
+        private static void InvokeDuplicateSelectedRows(SheetTreeView<RowData> tree, IList<int> selection)
+        {
+            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
+            var method = typeof(SheetTreeView<RowData>).GetMethod(
+                "DuplicateSelectedRows",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            method.Invoke(tree, new object[] { selection });
         }
 
         private static void InvokeDrawCellWithGuard(
