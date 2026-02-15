@@ -4,14 +4,15 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
+using Jukey17Games.Utilities.EditorSheetView.Editor.Standard;
 using Jukey17Games.Utilities.EditorSheetView.Runtime;
 
-namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
 {
     /// <summary>
-    /// <see cref="DefaultSheetView{TRowData}"/> の状態復元を検証するテストです。
+    /// <see cref="ComposedSheetView{TRowData}"/> の状態復元を検証するテストです。
     /// </summary>
-    public sealed class DefaultSheetViewTests
+    public sealed class ComposedSheetViewTests
     {
         [Serializable]
         [SheetColumnTarget]
@@ -38,7 +39,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
             var factory = new TestRowDataFactory();
-            var sheetView = new DefaultSheetView<RowData>(factory, uniqueKey: uniqueKey);
+            var sheetView = new ComposedSheetView<RowData>(factory, uniqueKey: uniqueKey);
 
             try
             {
@@ -78,7 +79,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
             var factory = new TestRowDataFactory();
-            var sheetView = new DefaultSheetView<RowData>(factory, uniqueKey: uniqueKey);
+            var sheetView = new ComposedSheetView<RowData>(factory, uniqueKey: uniqueKey);
 
             try
             {
@@ -116,10 +117,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
-        private static SheetTreeView<RowData> GetTreeView(DefaultSheetView<RowData> sheetView)
+        private static SheetTreeView<RowData> GetTreeView(ComposedSheetView<RowData> sheetView)
         {
             // NOTE: 非公開フィールドにアクセスするためリフレクションを使います。
-            var field = typeof(DefaultSheetView<RowData>).GetField(
+            var field = typeof(ComposedSheetView<RowData>).GetField(
                 "_treeView",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             return (SheetTreeView<RowData>)field.GetValue(sheetView);

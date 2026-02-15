@@ -5,9 +5,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     /// <summary>
     /// メンバー情報からセルエディタを生成するためのファクトリインターフェースです。
     /// </summary>
-    /// <remarks>
-    /// 既定実装は <see cref="DefaultSheetCellEditorFactory"/> です。
-    /// </remarks>
     public interface ISheetCellEditorFactory
     {
         /// <summary>

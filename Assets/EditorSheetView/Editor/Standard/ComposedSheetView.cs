@@ -4,15 +4,15 @@ using UnityEditor;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
-namespace Jukey17Games.Utilities.EditorSheetView.Editor
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
 {
     /// <summary>
-    /// 既定構成のシートビューを提供するクラスです。
+    /// 標準構成のシートビューを提供するクラスです。
     /// </summary>
-    public sealed class DefaultSheetView<TRowData> : ISheetRemoveRowHandler, IDisposable
+    public sealed class ComposedSheetView<TRowData> : ISheetRemoveRowHandler, IDisposable
     {
         private const float ButtonWidth = 120.0f;
-        private const int DefaultUndoHistory = 64;
+        private const int UndoHistory = 64;
 
         private SheetTreeView<TRowData> _treeView;
         private readonly ISheetRowDataFactory<TRowData> _rowDataFactory;
@@ -28,14 +28,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private SheetUndoHandler<TRowData> _undoHandler;
 
         /// <summary>
-        /// 既定構成のシートビューを初期化します。
+        /// 標準構成のシートビューを初期化します。
         /// </summary>
         /// <param name="rowDataFactory">行データ生成ファクトリです。</param>
         /// <param name="rowDataCloner">行の複製処理です。</param>
         /// <param name="undoSerializer">Undo用シリアライザです。</param>
         /// <param name="uniqueKey">状態保存に使う一意キーです。</param>
         /// <param name="logger">ログ出力先です。指定しない場合は <see cref="Debug.unityLogger"/> を使用します。</param>
-        public DefaultSheetView(
+        public ComposedSheetView(
             ISheetRowDataFactory<TRowData> rowDataFactory,
             ISheetRowDataCloner<TRowData> rowDataCloner = null,
             ISheetUndoSerializer<TRowData> undoSerializer = null,
@@ -45,8 +45,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _rowDataFactory = rowDataFactory;
             _rowDataCloner = rowDataCloner ?? new JsonSheetRowDataCloner<TRowData>();
             _logger = logger ?? Debug.unityLogger;
-            var drawerFactory = new DefaultSheetCellEditorFactory();
-            _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
+            var drawerFactory = new SheetCellEditorFactory();
+            _columnFactory = new SheetColumnFactory(drawerFactory, this);
             _undoSerializer = undoSerializer;
 
             var stateKey = uniqueKey ?? rowDataFactory.GetType().FullName;
@@ -228,16 +228,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             // NOTE: 一時バッファとして保持し、アセット化しません。
             _undoBuffer.hideFlags = HideFlags.HideAndDontSave;
 
-            var undoContext = new DefaultSheetUndoContext(this);
+            var undoContext = new UndoContext(this);
             var undoHandler = new SheetUndoHandler<TRowData>(
                 _undoBuffer,
                 _undoSerializer,
                 undoContext,
-                DefaultUndoHistory);
+                UndoHistory);
 
-            if (_columnFactory is DefaultSheetColumnFactory defaultFactory)
+            if (_columnFactory is SheetColumnFactory factory)
             {
-                defaultFactory.SetUndoHandler(undoHandler);
+                factory.SetUndoHandler(undoHandler);
             }
 
             _undoHandler = undoHandler;
@@ -285,11 +285,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             SaveState();
         }
 
-        private sealed class DefaultSheetUndoContext : ISheetUndoContext<TRowData>
+        private sealed class UndoContext : ISheetUndoContext<TRowData>
         {
-            private readonly DefaultSheetView<TRowData> _owner;
+            private readonly ComposedSheetView<TRowData> _owner;
 
-            public DefaultSheetUndoContext(DefaultSheetView<TRowData> owner)
+            public UndoContext(ComposedSheetView<TRowData> owner)
             {
                 _owner = owner;
             }

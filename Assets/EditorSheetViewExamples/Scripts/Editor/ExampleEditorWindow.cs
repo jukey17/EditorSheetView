@@ -1,6 +1,7 @@
 using System.IO;
 using EditorSheetViewExamples.Runtime;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
+using Jukey17Games.Utilities.EditorSheetView.Editor.Standard;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace EditorSheetViewExamples.Editor
         private const string PathPrefsKey = nameof(ExampleEditorWindow) + nameof(PathPrefsKey);
 
         private string _path;
-        private DefaultSheetView<ExampleData> _sheetView;
+        private ComposedSheetView<ExampleData> _sheetView;
 
         [MenuItem("Window/EditorSheetViewExamples/Example Editor Window")]
         private static void Open()
@@ -90,7 +91,7 @@ namespace EditorSheetViewExamples.Editor
 
         private void OnEnable()
         {
-            _sheetView ??= new DefaultSheetView<ExampleData>(
+            _sheetView ??= new ComposedSheetView<ExampleData>(
                 this,
                 new ExampleDataRowDataCloner(),
                 new ExampleDataUndoSerializer(),

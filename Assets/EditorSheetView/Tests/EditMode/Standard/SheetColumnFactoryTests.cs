@@ -1,14 +1,15 @@
 using NUnit.Framework;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
+using Jukey17Games.Utilities.EditorSheetView.Editor.Standard;
 using Jukey17Games.Utilities.EditorSheetView.Runtime;
 
-namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
 {
     /// <summary>
-    /// <see cref="DefaultSheetColumnFactory"/> の列生成を検証するテストです。
+    /// <see cref="SheetColumnFactory"/> の列生成を検証するテストです。
     /// </summary>
-    public sealed class DefaultSheetColumnFactoryTests
+    public sealed class SheetColumnFactoryTests
     {
         [SheetColumnTarget]
         private sealed class OrderedRowData
@@ -75,8 +76,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CreateMultiColumnHeaderStateColumns_OrdersByAttribute()
         {
-            DefaultSheetColumnFactory.ClearCache();
-            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
             var columns = factory.CreateMultiColumnHeaderStateColumns<OrderedRowData>();
 
@@ -91,8 +92,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CreateMultiColumnHeaderStateColumns_AppliesWidthAttribute()
         {
-            DefaultSheetColumnFactory.ClearCache();
-            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
             var columns = factory.CreateMultiColumnHeaderStateColumns<OrderedRowData>();
             var fixedColumn = columns[0];
@@ -113,8 +114,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CreateMultiColumnHeaderStateColumns_UsesClassTargetTypeProperties()
         {
-            DefaultSheetColumnFactory.ClearCache();
-            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
             var columns = factory.CreateMultiColumnHeaderStateColumns<PropertyRowData>();
 
@@ -129,8 +130,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CreateMultiColumnHeaderStateColumns_UsesMemberTargets()
         {
-            DefaultSheetColumnFactory.ClearCache();
-            var factory = new DefaultSheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
             var columns = factory.CreateMultiColumnHeaderStateColumns<MemberTargetRowData>();
 

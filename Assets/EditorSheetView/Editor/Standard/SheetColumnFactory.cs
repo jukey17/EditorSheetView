@@ -7,12 +7,12 @@ using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace Jukey17Games.Utilities.EditorSheetView.Editor
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
 {
     /// <summary>
-    /// 既定の列定義を生成するファクトリです。
+    /// 標準の列定義を生成するファクトリです。
     /// </summary>
-    public sealed class DefaultSheetColumnFactory : ISheetColumnFactory
+    public sealed class SheetColumnFactory : ISheetColumnFactory
     {
         private static readonly MultiColumnHeaderState.Column RemoveButtonColumn = new()
         {
@@ -32,12 +32,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private ISheetUndoHandler _undoHandler;
 
         /// <summary>
-        /// 既定の列ファクトリを初期化します。
+        /// 標準の列ファクトリを初期化します。
         /// </summary>
         /// <param name="cellEditorFactory">セルエディタ生成ファクトリです。</param>
         /// <param name="removeRowHandler">行削除ハンドラです。</param>
         /// <param name="undoHandler">Undo処理のハンドラです。</param>
-        public DefaultSheetColumnFactory(ISheetCellEditorFactory cellEditorFactory,
+        public SheetColumnFactory(ISheetCellEditorFactory cellEditorFactory,
             ISheetRemoveRowHandler removeRowHandler,
             ISheetUndoHandler undoHandler = null)
         {

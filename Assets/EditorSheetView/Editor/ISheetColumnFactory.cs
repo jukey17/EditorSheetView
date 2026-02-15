@@ -5,9 +5,6 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     /// <summary>
     /// 行データ型に応じた列定義を生成するためのファクトリインターフェースです。
     /// </summary>
-    /// <remarks>
-    /// 既定実装は <see cref="DefaultSheetColumnFactory"/> です。
-    /// </remarks>
     public interface ISheetColumnFactory
     {
         /// <summary>

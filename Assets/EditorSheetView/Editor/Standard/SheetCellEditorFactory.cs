@@ -5,25 +5,20 @@ using Jukey17Games.Utilities.EditorSheetView.Runtime;
 using UnityEngine;
 using UnityEngine.Assertions;
 
-namespace Jukey17Games.Utilities.EditorSheetView.Editor
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
 {
     /// <summary>
-    /// 既定のセルエディタ生成ルールを提供するファクトリです。
+    /// 標準のセルエディタ生成ルールを提供するファクトリです。
     /// </summary>
-    public sealed class DefaultSheetCellEditorFactory : ISheetCellEditorFactory
+    public sealed class SheetCellEditorFactory : ISheetCellEditorFactory
     {
         private readonly Dictionary<MemberInfo, Func<ISheetCellEditor>> _memberEditorCreators = new();
         private readonly TypedSheetCellEditorFactory _typedFactory = new();
 
-        /// <summary>
-        /// 型別ファクトリを取得します。
+         /// <summary>
+        /// 標準のエディタ登録を行い初期化します。
         /// </summary>
-        public TypedSheetCellEditorFactory TypedFactory => _typedFactory;
-
-        /// <summary>
-        /// 既定エディタ登録を行い初期化します。
-        /// </summary>
-        public DefaultSheetCellEditorFactory()
+        public SheetCellEditorFactory()
         {
             RegisterDefaults(_typedFactory);
         }

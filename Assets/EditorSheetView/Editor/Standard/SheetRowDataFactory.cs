@@ -1,9 +1,9 @@
-﻿namespace Jukey17Games.Utilities.EditorSheetView.Editor
+namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
 {
     /// <summary>
     /// 既定コンストラクタを使って行データを生成するファクトリです。
     /// </summary>
-    public sealed class DefaultSheetRowDataFactory<TRowData> : ISheetRowDataFactory<TRowData>
+    public sealed class SheetRowDataFactory<TRowData> : ISheetRowDataFactory<TRowData>
         where TRowData : new()
     {
         /// <summary>
@@ -16,3 +16,4 @@
         }
     }
 }
+
