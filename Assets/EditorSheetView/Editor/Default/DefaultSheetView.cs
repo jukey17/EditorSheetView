@@ -19,6 +19,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly ISheetColumnFactory _columnFactory;
         private readonly SheetViewState<TRowData> _sheetViewState;
         private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
+        private readonly ILogger _logger;
         private string _searchString = "";
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
@@ -33,14 +34,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="rowDataCloner">行の複製処理です。</param>
         /// <param name="undoSerializer">Undo用シリアライザです。</param>
         /// <param name="uniqueKey">状態保存に使う一意キーです。</param>
+        /// <param name="logger">ログ出力先です。指定しない場合は <see cref="Debug.unityLogger"/> を使用します。</param>
         public DefaultSheetView(
             ISheetRowDataFactory<TRowData> rowDataFactory,
             ISheetRowDataCloner<TRowData> rowDataCloner = null,
             ISheetUndoSerializer<TRowData> undoSerializer = null,
-            string uniqueKey = null)
+            string uniqueKey = null,
+            ILogger logger = null)
         {
             _rowDataFactory = rowDataFactory;
             _rowDataCloner = rowDataCloner ?? new JsonSheetRowDataCloner<TRowData>();
+            _logger = logger ?? Debug.unityLogger;
             var drawerFactory = new DefaultSheetCellEditorFactory();
             _columnFactory = new DefaultSheetColumnFactory(drawerFactory, this);
             _undoSerializer = undoSerializer;
@@ -243,7 +247,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 _sheetViewState.ColumnHeaderState,
                 _columnFactory,
                 _undoHandler,
-                _rowDataCloner);
+                _rowDataCloner,
+                _logger);
             _treeView.VisibleColumnsChanged += OnVisibleColumnsChanged;
             if (_searchFilter != null)
             {

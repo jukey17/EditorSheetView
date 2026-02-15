@@ -84,20 +84,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="columnFactory">列生成ファクトリです。</param>
         /// <param name="undoHandler">Undo処理のハンドラです。</param>
         /// <param name="rowDataCloner">行の複製処理です。</param>
-        /// <param name="errorLogger">セル描画例外のログ出力コールバックです。指定しない場合は <see cref="Debug.LogError(object)"/> を使用します。</param>
+        /// <param name="logger">ログ出力先です。指定しない場合は <see cref="Debug.unityLogger"/> を使用します。</param>
         public SheetTreeView(
             TreeViewState<int> treeViewState,
             MultiColumnHeaderState multiColumnHeaderState,
             ISheetColumnFactory columnFactory,
             ISheetUndoHandler undoHandler,
             ISheetRowDataCloner<TRowData> rowDataCloner,
-            Action<string> errorLogger = null)
+            ILogger logger = null)
             : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
         {
             _columns = columnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
-            _rowStore = new SheetRowStore<TRowData>();
-            _cellDrawer = new SheetCellDrawer(GetColumnName, errorLogger);
+            _rowStore = new SheetRowStore<TRowData>(logger);
+            _cellDrawer = new SheetCellDrawer(GetColumnName, logger);
             _sortStateController = new SheetSortStateController<TRowData>(
                 multiColumnHeader,
                 _columns,

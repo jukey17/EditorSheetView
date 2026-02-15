@@ -7,18 +7,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 {
     internal sealed class SheetCellDrawer
     {
+        private const string LogTag = "EditorSheetView";
         private const float ErrorIconSize = 16.0f;
         private const string CellErrorTooltip = "Error";
         private static readonly GUIContent CellErrorIconContent = CreateCellErrorIconContent();
         private readonly HashSet<CellKey> _loggedCellErrors = new();
         private readonly Func<int, string> _columnNameProvider;
-        private readonly Action<string> _errorLogger;
+        private readonly ILogger _logger;
 
-        public SheetCellDrawer(Func<int, string> columnNameProvider, Action<string> errorLogger = null)
+        public SheetCellDrawer(Func<int, string> columnNameProvider, ILogger logger = null)
         {
             _columnNameProvider = columnNameProvider ?? throw new ArgumentNullException(nameof(columnNameProvider));
-            // TODO: EditorSheetView全体のロガー実装を整理する。
-            _errorLogger = errorLogger ?? Debug.LogError;
+            _logger = logger ?? Debug.unityLogger;
         }
 
         public void DrawCellWithGuard(Rect rect, int rowId, int columnIndex, ISheetColumn column, object rowData)
@@ -37,7 +37,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
                     var columnName = _columnNameProvider(columnIndex);
                     var logMessage =
                         $"Cell draw error. RowId: {rowId}, Column: {columnName}, Exception: {ex.GetType().Name}, Message: {ex.Message}";
-                    _errorLogger($"{logMessage}{Environment.NewLine}{ex}");
+                    _logger.LogError(LogTag, $"{logMessage}{Environment.NewLine}{ex}");
                 }
 
                 DrawErrorIcon(rect);

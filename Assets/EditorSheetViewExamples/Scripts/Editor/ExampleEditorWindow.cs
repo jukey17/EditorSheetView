@@ -93,7 +93,8 @@ namespace EditorSheetViewExamples.Editor
             _sheetView ??= new DefaultSheetView<ExampleData>(
                 this,
                 new ExampleDataRowDataCloner(),
-                new ExampleDataUndoSerializer());
+                new ExampleDataUndoSerializer(),
+                logger: Debug.unityLogger);
             _sheetView.SetSearchTextProvider(row =>
                 $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
                 $"{row.IntValue} {row.FloatValue} {row.DoubleValue}");

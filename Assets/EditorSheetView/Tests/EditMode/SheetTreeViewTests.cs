@@ -13,7 +13,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
     /// </summary>
     public sealed class SheetTreeViewTests
     {
-        private static readonly Action<string> NoOpLogger = _ => { };
+        private static readonly ILogger NoOpLogger = CreateNoOpLogger();
 
         private sealed class RowData
         {
@@ -260,6 +260,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.GetRow(1), Is.Not.SameAs(tree.GetRow(0)));
         }
 
+        private sealed class NoOpLogHandler : ILogHandler
+        {
+            public void LogFormat(LogType logType, UnityEngine.Object context, string format, params object[] args)
+            {
+            }
+
+            public void LogException(Exception exception, UnityEngine.Object context)
+            {
+            }
+        }
+
         /// <summary>
         /// 複数選択の複製で各行が順序を保って挿入されることを確認します。
         /// </summary>
@@ -318,12 +329,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             {
                 new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
             };
-            return CreateTreeViewWithColumns(columns, rowDataCloner);
+            return CreateTreeViewWithColumns(columns, rowDataCloner, NoOpLogger);
         }
 
         private static SheetTreeView<RowData> CreateTreeViewWithColumns(
             ISheetColumn[] columns,
-            ISheetRowDataCloner<RowData> rowDataCloner = null)
+            ISheetRowDataCloner<RowData> rowDataCloner = null,
+            ILogger logger = null)
         {
             var factory = new TestColumnFactory(columns);
             var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
@@ -334,7 +346,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 factory,
                 null,
                 rowDataCloner ?? new TestRowDataCloner(),
-                NoOpLogger);
+                logger ?? NoOpLogger);
+        }
+
+        private static ILogger CreateNoOpLogger()
+        {
+            return CreateLogger(new NoOpLogHandler());
+        }
+
+        private static ILogger CreateLogger(ILogHandler logHandler)
+        {
+            return new Logger(logHandler)
+            {
+                logEnabled = true,
+                filterLogType = LogType.Log
+            };
         }
 
         private static TreeViewItem<int> BuildRoot(SheetTreeView<RowData> tree)

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,16 +5,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 {
     internal sealed class SheetRowStore<TRowData>
     {
+        private const string LogTag = "EditorSheetView";
         private readonly List<RowEntry> _rows = new();
         private readonly Dictionary<int, int> _idLookup = new();
-        private readonly Action<string> _duplicateRowIdLogger;
-        private readonly Action<string> _warningLogger;
+        private readonly ILogger _logger;
         private int _nextRowId;
 
-        public SheetRowStore(Action<string> duplicateRowIdLogger = null, Action<string> warningLogger = null)
+        public SheetRowStore(ILogger logger = null)
         {
-            _duplicateRowIdLogger = duplicateRowIdLogger ?? Debug.LogError;
-            _warningLogger = warningLogger ?? Debug.LogWarning;
+            _logger = logger ?? Debug.unityLogger;
         }
 
         public int RowCount => _rows.Count;
@@ -135,7 +133,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 
             if (rowIds is { Count: > 0 })
             {
-                _warningLogger("Row id count does not match row count. Generating new ids.");
+                _logger.LogWarning(LogTag, "Row id count does not match row count. Generating new ids.");
             }
 
             // NOTE: 行IDが不整合な場合は再生成して整合性を保ちます。
@@ -174,8 +172,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
                     continue;
                 }
 
-                // WARN: 重複IDは表示や選択の整合性が崩れるため警告します。
-                _duplicateRowIdLogger($"Duplicate row id detected: {id}");
+                // WARN: 重複IDは表示や選択の整合性が崩れるためエラーを記録します。
+                _logger.LogError(LogTag, $"Duplicate row id detected: {id}");
             }
         }
 
