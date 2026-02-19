@@ -66,8 +66,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
             finally
             {
                 sheetView.Dispose();
-                EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
-                EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
+                DeleteStateKeys(uniqueKey);
             }
         }
 
@@ -112,9 +111,100 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
             finally
             {
                 sheetView.Dispose();
-                EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
-                EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
+                DeleteStateKeys(uniqueKey);
             }
+        }
+
+        /// <summary>
+        /// Dispose後に再利用できないことを確認します。
+        /// </summary>
+        [Test]
+        public void Dispose_AfterCall_PublicApisThrowObjectDisposedException()
+        {
+            var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
+            var factory = new TestRowDataFactory();
+            var sheetView = new ComposedSheetView<RowData>(factory, uniqueKey: uniqueKey);
+
+            sheetView.Dispose();
+
+            try
+            {
+                Assert.Throws<ObjectDisposedException>(() => sheetView.SaveState());
+                Assert.Throws<ObjectDisposedException>(() => sheetView.LoadState());
+                Assert.Throws<ObjectDisposedException>(() => { _ = sheetView.RowCount; });
+                Assert.Throws<ObjectDisposedException>(() => sheetView.ToArray());
+                Assert.Throws<ObjectDisposedException>(() => sheetView.AddRangeRows(new[] { new RowData { Id = 1 } }));
+                Assert.Throws<ObjectDisposedException>(() => sheetView.ClearRows());
+                Assert.Throws<ObjectDisposedException>(() => sheetView.SetSearchFilter((_, _) => true));
+                Assert.Throws<ObjectDisposedException>(() => sheetView.SetSearchTextProvider(_ => string.Empty));
+                Assert.Throws<ObjectDisposedException>(() => sheetView.Enable());
+                Assert.Throws<ObjectDisposedException>(() => sheetView.Disable());
+                Assert.Throws<ObjectDisposedException>(() => sheetView.Draw());
+
+                Assert.DoesNotThrow(() => sheetView.Dispose());
+            }
+            finally
+            {
+                DeleteStateKeys(uniqueKey);
+            }
+        }
+
+        /// <summary>
+        /// Disable中でも状態更新でき、Enable後に状態が維持されることを確認します。
+        /// </summary>
+        [Test]
+        public void Disable_Enable_AllowsUpdatesWhileDisabled()
+        {
+            var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
+            var factory = new TestRowDataFactory();
+            var sheetView = new ComposedSheetView<RowData>(factory, uniqueKey: uniqueKey);
+
+            try
+            {
+                sheetView.LoadState();
+                sheetView.AddRangeRows(new[]
+                {
+                    new RowData { Id = 1 },
+                    new RowData { Id = 2 }
+                });
+
+                sheetView.Disable();
+                Assert.DoesNotThrow(() => sheetView.Disable());
+
+                sheetView.ClearRows(reload: false);
+                sheetView.AddRangeRows(new[]
+                {
+                    new RowData { Id = 10 },
+                    new RowData { Id = 20 }
+                }, reload: false);
+                sheetView.SetSearchFilter((row, search) => row.Id.ToString().Contains(search));
+                sheetView.SetSearchTextProvider(row => $"Row:{row.Id}");
+
+                Assert.That(sheetView.RowCount, Is.EqualTo(2));
+                var rows = sheetView.ToArray();
+                Assert.That(rows[0].Id, Is.EqualTo(10));
+                Assert.That(rows[1].Id, Is.EqualTo(20));
+
+                sheetView.Enable();
+                Assert.DoesNotThrow(() => sheetView.Enable());
+
+                var treeView = GetTreeView(sheetView);
+                Assert.That(treeView, Is.Not.Null);
+                Assert.That(GetPrivateField<Func<RowData, string, bool>>(treeView, "_searchFilter"), Is.Not.Null);
+                Assert.That(GetPrivateField<Func<RowData, string>>(treeView, "_searchTextProvider"), Is.Not.Null);
+                Assert.That(sheetView.RowCount, Is.EqualTo(2));
+            }
+            finally
+            {
+                sheetView.Dispose();
+                DeleteStateKeys(uniqueKey);
+            }
+        }
+
+        private static void DeleteStateKeys(string uniqueKey)
+        {
+            EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
+            EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
         }
 
         private static SheetTreeView<RowData> GetTreeView(ComposedSheetView<RowData> sheetView)
@@ -124,6 +214,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
                 "_treeView",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             return (SheetTreeView<RowData>)field.GetValue(sheetView);
+        }
+
+        private static TField GetPrivateField<TField>(object target, string fieldName)
+        {
+            // NOTE: テスト時のみ非公開フィールドへアクセスします。
+            var field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            return field == null ? default(TField) : (TField)field.GetValue(target);
         }
 
         private static void ApplyViewStateIfDirty(SheetTreeView<RowData> treeView)

@@ -72,8 +72,16 @@ namespace EditorSheetViewExamples.Editor
                 curve);
         }
 
+        private string SearchTextProvider(ExampleData row)
+        {
+            return $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
+                   $"{row.IntValue} {row.FloatValue} {row.DoubleValue}";
+        }
+
         private void Save()
         {
+            EditorPrefs.SetString(PathPrefsKey, _path);
+
             var dataList = new ExampleDataList(_sheetView.ToArray());
             var json = dataList.ToJson();
             File.WriteAllText(_path, json);
@@ -82,6 +90,10 @@ namespace EditorSheetViewExamples.Editor
 
         private void Load()
         {
+            _path = EditorPrefs.GetString(
+                PathPrefsKey,
+                "Assets/StreamingAssets/EditorSheetViewExamples/ExampleDataList.json");
+
             var json = File.ReadAllText(_path);
             var dataList = ExampleDataList.FromJson(json);
             _sheetView.ClearRows(false);
@@ -96,22 +108,28 @@ namespace EditorSheetViewExamples.Editor
                 new ExampleDataRowDataCloner(),
                 new ExampleDataUndoSerializer(),
                 logger: Debug.unityLogger);
-            _sheetView.SetSearchTextProvider(row =>
-                $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
-                $"{row.IntValue} {row.FloatValue} {row.DoubleValue}");
+            _sheetView.Enable();
+            _sheetView.SetSearchTextProvider(SearchTextProvider);
             _sheetView.LoadState();
-            _path = EditorPrefs.GetString(
-                PathPrefsKey,
-                "Assets/StreamingAssets/EditorSheetViewExamples/ExampleDataList.json");
             Load();
         }
 
         private void OnDisable()
         {
+            if (_sheetView == null)
+            {
+                return;
+            }
+
             Save();
-            EditorPrefs.SetString(PathPrefsKey, _path);
-            _sheetView?.SaveState();
+            _sheetView.SaveState();
+            _sheetView.Disable();
+        }
+
+        private void OnDestroy()
+        {
             _sheetView?.Dispose();
+            _sheetView = null;
         }
 
         private void OnGUI()
