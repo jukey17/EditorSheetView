@@ -44,7 +44,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
             string uniqueKey = null,
             ILogger logger = null)
         {
-            _rowDataFactory = rowDataFactory;
+            _rowDataFactory = rowDataFactory ?? throw new ArgumentNullException(nameof(rowDataFactory));
             _rowDataCloner = rowDataCloner ?? new JsonSheetRowDataCloner<TRowData>();
             _undoSerializer = undoSerializer ?? new JsonSheetUndoSerializer<TRowData>();
             _logger = logger ?? Debug.unityLogger;

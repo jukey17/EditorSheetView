@@ -32,6 +32,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
         }
 
         /// <summary>
+        /// rowDataFactory が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenRowDataFactoryIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new ComposedSheetView<RowData>(null));
+            Assert.That(exception.ParamName, Is.EqualTo("rowDataFactory"));
+        }
+
+        /// <summary>
         /// LoadStateで既存のビューに状態が適用されることを確認します。
         /// </summary>
         [Test]

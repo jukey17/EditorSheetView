@@ -41,8 +41,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
             ISheetRemoveRowHandler removeRowHandler,
             ISheetUndoHandler undoHandler = null)
         {
-            _cellEditorFactory = cellEditorFactory;
-            _removeRowHandler = removeRowHandler;
+            _cellEditorFactory = cellEditorFactory ?? throw new ArgumentNullException(nameof(cellEditorFactory));
+            _removeRowHandler = removeRowHandler ?? throw new ArgumentNullException(nameof(removeRowHandler));
             _undoHandler = undoHandler;
         }
 

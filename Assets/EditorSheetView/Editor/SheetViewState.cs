@@ -1,3 +1,4 @@
+using System;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -29,7 +30,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <param name="uniqueKey">保存キーの接頭辞です。</param>
         public SheetViewState(ISheetColumnFactory columnFactory, string uniqueKey = null)
         {
-            _columnFactory = columnFactory;
+            _columnFactory = columnFactory ?? throw new ArgumentNullException(nameof(columnFactory));
             _uniqueKey = uniqueKey ?? GetType().FullName;
             Load();
         }

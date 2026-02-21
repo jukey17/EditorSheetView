@@ -92,9 +92,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             ISheetUndoHandler undoHandler,
             ISheetRowDataCloner<TRowData> rowDataCloner,
             ILogger logger = null)
-            : base(treeViewState, new MultiColumnHeader(multiColumnHeaderState))
+            : base(
+                treeViewState ?? throw new ArgumentNullException(nameof(treeViewState)),
+                new MultiColumnHeader(multiColumnHeaderState ?? throw new ArgumentNullException(nameof(multiColumnHeaderState))))
         {
-            _columns = columnFactory.CreateTreeViewColumns<TRowData>();
+            var effectiveColumnFactory = columnFactory ?? throw new ArgumentNullException(nameof(columnFactory));
+            var effectiveRowDataCloner = rowDataCloner ?? throw new ArgumentNullException(nameof(rowDataCloner));
+
+            _columns = effectiveColumnFactory.CreateTreeViewColumns<TRowData>();
             _undoHandler = undoHandler;
             _rowStore = new SheetRowStore<TRowData>(logger);
             _cellDrawer = new SheetCellDrawer(GetColumnName, logger);
@@ -106,7 +111,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 Reload);
             _rowContextMenuActions = new SheetRowContextMenuActions<TRowData>(
                 _rowStore,
-                rowDataCloner,
+                effectiveRowDataCloner,
                 _undoHandler,
                 Reload);
 

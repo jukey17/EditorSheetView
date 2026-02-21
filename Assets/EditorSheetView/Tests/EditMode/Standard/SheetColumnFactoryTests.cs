@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
@@ -68,6 +69,30 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
             public void OnRemove(object rowData)
             {
             }
+        }
+
+        /// <summary>
+        /// cellEditorFactory が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenCellEditorFactoryIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => new SheetColumnFactory(null, new FakeRemoveRowHandler()));
+
+            Assert.That(exception.ParamName, Is.EqualTo("cellEditorFactory"));
+        }
+
+        /// <summary>
+        /// removeRowHandler が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenRemoveRowHandlerIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => new SheetColumnFactory(new FakeCellEditorFactory(), null));
+
+            Assert.That(exception.ParamName, Is.EqualTo("removeRowHandler"));
         }
 
         /// <summary>

@@ -15,6 +15,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
     {
         private static readonly ILogger NoOpLogger = CreateNoOpLogger();
 
+        [Serializable]
         private sealed class RowData
         {
             public int Id;
@@ -258,6 +259,103 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.RowCount, Is.EqualTo(2));
             Assert.That(tree.GetRow(1).Id, Is.EqualTo(1));
             Assert.That(tree.GetRow(1), Is.Not.SameAs(tree.GetRow(0)));
+        }
+
+        /// <summary>
+        /// rowDataCloner が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenRowDataClonerIsNull()
+        {
+            var columns = new ISheetColumn[]
+            {
+                new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
+            };
+            var factory = new TestColumnFactory(columns);
+            var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
+
+            var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
+                new TreeViewState<int>(),
+                headerState,
+                factory,
+                null,
+                null,
+                NoOpLogger));
+
+            Assert.That(exception.ParamName, Is.EqualTo("rowDataCloner"));
+        }
+
+        /// <summary>
+        /// treeViewState が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenTreeViewStateIsNull()
+        {
+            var columns = new ISheetColumn[]
+            {
+                new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
+            };
+            var factory = new TestColumnFactory(columns);
+            var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
+
+            var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
+                null,
+                headerState,
+                factory,
+                null,
+                new TestRowDataCloner(),
+                NoOpLogger));
+
+            Assert.That(exception.ParamName, Is.EqualTo("treeViewState"));
+        }
+
+        /// <summary>
+        /// multiColumnHeaderState が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenMultiColumnHeaderStateIsNull()
+        {
+            var columns = new ISheetColumn[]
+            {
+                new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
+            };
+            var factory = new TestColumnFactory(columns);
+
+            var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
+                new TreeViewState<int>(),
+                null,
+                factory,
+                null,
+                new TestRowDataCloner(),
+                NoOpLogger));
+
+            Assert.That(exception.ParamName, Is.EqualTo("multiColumnHeaderState"));
+        }
+
+        /// <summary>
+        /// columnFactory が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenColumnFactoryIsNull()
+        {
+            var headerState = new MultiColumnHeaderState(new[]
+            {
+                new MultiColumnHeaderState.Column
+                {
+                    headerContent = new GUIContent("Col0"),
+                    canSort = true
+                }
+            });
+
+            var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
+                new TreeViewState<int>(),
+                headerState,
+                null,
+                null,
+                new TestRowDataCloner(),
+                NoOpLogger));
+
+            Assert.That(exception.ParamName, Is.EqualTo("columnFactory"));
         }
 
         private sealed class NoOpLogHandler : ILogHandler

@@ -18,7 +18,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             Action reload)
         {
             _rowStore = rowStore ?? throw new ArgumentNullException(nameof(rowStore));
-            _rowDataCloner = rowDataCloner;
+            _rowDataCloner = rowDataCloner ?? throw new ArgumentNullException(nameof(rowDataCloner));
             _undoHandler = undoHandler;
             _reload = reload ?? throw new ArgumentNullException(nameof(reload));
         }

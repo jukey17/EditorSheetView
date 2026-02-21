@@ -67,6 +67,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
 
         /// <summary>
+        /// columnFactory が未指定の場合に引数例外が送出されることを確認します。
+        /// </summary>
+        [Test]
+        public void Constructor_ThrowsArgumentNullException_WhenColumnFactoryIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new SheetViewState<RowData>(null));
+            Assert.That(exception.ParamName, Is.EqualTo("columnFactory"));
+        }
+
+        /// <summary>
         /// 保存時にキーが書き込まれることを確認します。
         /// </summary>
         [Test]
