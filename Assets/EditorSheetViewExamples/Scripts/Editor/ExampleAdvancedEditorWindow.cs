@@ -90,11 +90,13 @@ namespace EditorSheetViewExamples.Editor
 
             var innerFactory = new SheetColumnFactory(new SheetCellEditorFactory(), this);
             var columnFactory = new PrefixedHeaderColumnFactory(innerFactory, "EXT");
-            _sheetViewState = new SheetViewState<ExampleData>(columnFactory, StateKey);
+            _sheetViewState = new SheetViewState<ExampleData>(
+                columnFactory,
+                new SessionStateSheetViewStateStorage(),
+                StateKey);
 
             _treeView = new SheetTreeView<ExampleData>(
-                _sheetViewState.TreeViewState,
-                _sheetViewState.ColumnHeaderState,
+                _sheetViewState,
                 columnFactory,
                 null,
                 new ExampleDataRowDataCloner(),

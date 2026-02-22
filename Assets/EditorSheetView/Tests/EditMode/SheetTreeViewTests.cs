@@ -109,6 +109,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             }
         }
 
+        private sealed class TestTreeViewState : ISheetTreeViewState
+        {
+            public TreeViewState<int> TreeViewState { get; }
+            public MultiColumnHeaderState ColumnHeaderState { get; }
+
+            public TestTreeViewState(TreeViewState<int> treeViewState, MultiColumnHeaderState columnHeaderState)
+            {
+                TreeViewState = treeViewState;
+                ColumnHeaderState = columnHeaderState;
+            }
+        }
+
         /// <summary>
         /// 行の追加・削除・全削除が反映されることを確認します。
         /// </summary>
@@ -273,10 +285,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             };
             var factory = new TestColumnFactory(columns);
             var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
+            var treeViewState = new TestTreeViewState(new TreeViewState<int>(), headerState);
 
             var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
-                new TreeViewState<int>(),
-                headerState,
+                treeViewState,
                 factory,
                 null,
                 null,
@@ -296,11 +308,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
             };
             var factory = new TestColumnFactory(columns);
-            var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
 
             var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
                 null,
-                headerState,
                 factory,
                 null,
                 new TestRowDataCloner(),
@@ -310,26 +320,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
 
         /// <summary>
-        /// multiColumnHeaderState が未指定の場合に引数例外が送出されることを確認します。
+        /// treeViewState.ColumnHeaderState が未指定の場合に引数例外が送出されることを確認します。
         /// </summary>
         [Test]
-        public void Constructor_ThrowsArgumentNullException_WhenMultiColumnHeaderStateIsNull()
+        public void Constructor_ThrowsArgumentException_WhenColumnHeaderStateIsNull()
         {
             var columns = new ISheetColumn[]
             {
                 new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
             };
             var factory = new TestColumnFactory(columns);
+            var treeViewState = new TestTreeViewState(new TreeViewState<int>(), null);
 
-            var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
-                new TreeViewState<int>(),
-                null,
+            var exception = Assert.Throws<ArgumentException>(() => new SheetTreeView<RowData>(
+                treeViewState,
                 factory,
                 null,
                 new TestRowDataCloner(),
                 NoOpLogger));
 
-            Assert.That(exception.ParamName, Is.EqualTo("multiColumnHeaderState"));
+            Assert.That(exception.ParamName, Is.EqualTo("treeViewState"));
         }
 
         /// <summary>
@@ -346,10 +356,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                     canSort = true
                 }
             });
+            var treeViewState = new TestTreeViewState(new TreeViewState<int>(), headerState);
 
             var exception = Assert.Throws<ArgumentNullException>(() => new SheetTreeView<RowData>(
-                new TreeViewState<int>(),
-                headerState,
+                treeViewState,
                 null,
                 null,
                 new TestRowDataCloner(),
@@ -437,10 +447,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             var factory = new TestColumnFactory(columns);
             var headerState = new MultiColumnHeaderState(factory.CreateMultiColumnHeaderStateColumns<RowData>());
+            var treeViewState = new TestTreeViewState(new TreeViewState<int>(), headerState);
 
             return new SheetTreeView<RowData>(
-                new TreeViewState<int>(),
-                headerState,
+                treeViewState,
                 factory,
                 null,
                 rowDataCloner ?? new TestRowDataCloner(),

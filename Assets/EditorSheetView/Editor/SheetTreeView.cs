@@ -79,22 +79,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// ツリービューを初期化します。
         /// </summary>
-        /// <param name="treeViewState">ツリービュー状態です。</param>
-        /// <param name="multiColumnHeaderState">ヘッダー状態です。</param>
+        /// <param name="treeViewState">表示状態です。</param>
         /// <param name="columnFactory">列生成ファクトリです。</param>
         /// <param name="undoHandler">Undo処理のハンドラです。</param>
         /// <param name="rowDataCloner">行の複製処理です。</param>
         /// <param name="logger">ログ出力先です。指定しない場合は <see cref="Debug.unityLogger"/> を使用します。</param>
         public SheetTreeView(
-            TreeViewState<int> treeViewState,
-            MultiColumnHeaderState multiColumnHeaderState,
+            ISheetTreeViewState treeViewState,
             ISheetColumnFactory columnFactory,
             ISheetUndoHandler undoHandler,
             ISheetRowDataCloner<TRowData> rowDataCloner,
             ILogger logger = null)
             : base(
-                treeViewState ?? throw new ArgumentNullException(nameof(treeViewState)),
-                new MultiColumnHeader(multiColumnHeaderState ?? throw new ArgumentNullException(nameof(multiColumnHeaderState))))
+                RequireTreeViewState(treeViewState),
+                new MultiColumnHeader(RequireColumnHeaderState(treeViewState)))
         {
             var effectiveColumnFactory = columnFactory ?? throw new ArgumentNullException(nameof(columnFactory));
             var effectiveRowDataCloner = rowDataCloner ?? throw new ArgumentNullException(nameof(rowDataCloner));
@@ -119,6 +117,36 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
 
             Reload();
+        }
+
+        private static TreeViewState<int> RequireTreeViewState(ISheetTreeViewState treeViewState)
+        {
+            if (treeViewState == null)
+            {
+                throw new ArgumentNullException(nameof(treeViewState));
+            }
+
+            if (treeViewState.TreeViewState == null)
+            {
+                throw new ArgumentException("TreeViewStateが未設定です。", nameof(treeViewState));
+            }
+
+            return treeViewState.TreeViewState;
+        }
+
+        private static MultiColumnHeaderState RequireColumnHeaderState(ISheetTreeViewState treeViewState)
+        {
+            if (treeViewState == null)
+            {
+                throw new ArgumentNullException(nameof(treeViewState));
+            }
+
+            if (treeViewState.ColumnHeaderState == null)
+            {
+                throw new ArgumentException("ColumnHeaderStateが未設定です。", nameof(treeViewState));
+            }
+
+            return treeViewState.ColumnHeaderState;
         }
 
         /// <summary>

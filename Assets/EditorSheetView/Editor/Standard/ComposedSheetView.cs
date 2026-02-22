@@ -33,14 +33,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
         /// 標準構成のシートビューを初期化します。
         /// </summary>
         /// <param name="rowDataFactory">行データ生成ファクトリです。</param>
-        /// <param name="rowDataCloner">行の複製処理です。</param>
-        /// <param name="undoSerializer">Undo用シリアライザです。</param>
+        /// <param name="rowDataCloner">行の複製処理です。未指定の場合は <see cref="JsonSheetRowDataCloner{TRowData}"/> を利用します。</param>
+        /// <param name="undoSerializer">Undo用シリアライザです。未指定の場合は <see cref="JsonSheetUndoSerializer{TRowData}"/> を利用します。</param>
+        /// <param name="viewStateStorage">表示状態の保存先です。未指定の場合は <see cref="EditorPrefsSheetViewStateStorage"/> を利用します。</param>
         /// <param name="uniqueKey">状態保存に使う一意キーです。</param>
         /// <param name="logger">ログ出力先です。指定しない場合は <see cref="Debug.unityLogger"/> を使用します。</param>
-        public ComposedSheetView(
-            ISheetRowDataFactory<TRowData> rowDataFactory,
+        public ComposedSheetView(ISheetRowDataFactory<TRowData> rowDataFactory,
             ISheetRowDataCloner<TRowData> rowDataCloner = null,
             ISheetUndoSerializer<TRowData> undoSerializer = null,
+            ISheetViewStateStorage viewStateStorage = null,
             string uniqueKey = null,
             ILogger logger = null)
         {
@@ -52,7 +53,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
             _columnFactory = new SheetColumnFactory(drawerFactory, this);
 
             var stateKey = uniqueKey ?? rowDataFactory.GetType().FullName;
-            _sheetViewState = new SheetViewState<TRowData>(_columnFactory, stateKey);
+            _sheetViewState = new SheetViewState<TRowData>(_columnFactory, viewStateStorage, stateKey);
         }
 
         /// <summary>
@@ -286,8 +287,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
             _undoHandler = undoHandler;
 
             _treeView = new SheetTreeView<TRowData>(
-                _sheetViewState.TreeViewState,
-                _sheetViewState.ColumnHeaderState,
+                _sheetViewState,
                 _columnFactory,
                 _undoHandler,
                 _rowDataCloner,

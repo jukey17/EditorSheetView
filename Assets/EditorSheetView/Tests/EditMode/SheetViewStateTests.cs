@@ -13,9 +13,28 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
     /// </summary>
     public sealed class SheetViewStateTests
     {
+        private const string SessionExistsSuffix = ".__EditorSheetView.Exists";
+
         private sealed class RowData
         {
             public int Id;
+        }
+
+        private sealed class InMemorySheetViewStateStorage : ISheetViewStateStorage
+        {
+            private readonly Dictionary<string, string> _values = new Dictionary<string, string>();
+
+            public IReadOnlyDictionary<string, string> Values => _values;
+
+            public void SetString(string key, string value)
+            {
+                _values[key] = value ?? string.Empty;
+            }
+
+            public bool TryGetString(string key, out string value)
+            {
+                return _values.TryGetValue(key, out value);
+            }
         }
 
         private sealed class TestColumn : ISheetColumn
@@ -84,7 +103,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
-            var state = new SheetViewState<RowData>(factory, uniqueKey);
+            var state = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
             try
             {
@@ -112,12 +131,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             try
             {
-                var state = new SheetViewState<RowData>(factory, uniqueKey);
+                var state = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
                 state.TreeViewState.selectedIDs = new List<int> { 42 };
                 state.ColumnHeaderState.columns[0].width = 200f;
                 state.Save();
 
-                var loaded = new SheetViewState<RowData>(factory, uniqueKey);
+                var loaded = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
                 Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 42 }));
                 Assert.That(loaded.ColumnHeaderState.columns[0].width, Is.EqualTo(200f));
@@ -141,11 +160,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             try
             {
-                var state = new SheetViewState<RowData>(factory, uniqueKey);
+                var state = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
                 state.ColumnHeaderState.visibleColumns = new[] { 1 };
                 state.Save();
 
-                var loaded = new SheetViewState<RowData>(factory, uniqueKey);
+                var loaded = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
                 Assert.That(loaded.ColumnHeaderState.visibleColumns, Is.EqualTo(new[] { 1 }));
             }
@@ -155,6 +174,67 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 EditorPrefs.DeleteKey($"{uniqueKey}.TreeViewState");
                 EditorPrefs.DeleteKey($"{uniqueKey}.ColumnHeaderState");
             }
+        }
+
+        /// <summary>
+        /// SessionState保存層でも状態が保存・復元されることを確認します。
+        /// </summary>
+        [Test]
+        public void Load_RestoresState_WhenUsingSessionStateStorage()
+        {
+            var factory = new TestColumnFactory();
+            var uniqueKey = $"EditorSheetView.Tests.Session.{Guid.NewGuid()}";
+            var storage = new SessionStateSheetViewStateStorage();
+
+            try
+            {
+                var state = new SheetViewState<RowData>(factory, storage, uniqueKey);
+                state.TreeViewState.selectedIDs = new List<int> { 3, 9 };
+                state.ColumnHeaderState.columns[1].width = 260f;
+                state.ColumnHeaderState.visibleColumns = new[] { 0, 1 };
+                state.Save();
+
+                var loaded = new SheetViewState<RowData>(factory, storage, uniqueKey);
+
+                Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 3, 9 }));
+                Assert.That(loaded.ColumnHeaderState.columns[1].width, Is.EqualTo(260f));
+                Assert.That(loaded.ColumnHeaderState.visibleColumns, Is.EqualTo(new[] { 0, 1 }));
+            }
+            finally
+            {
+                ClearSessionStateKeys(uniqueKey);
+            }
+        }
+
+        /// <summary>
+        /// モック保存層へ保存した状態が復元されることを確認します。
+        /// </summary>
+        [Test]
+        public void SaveLoad_UsesInjectedStorage()
+        {
+            var factory = new TestColumnFactory();
+            var uniqueKey = $"EditorSheetView.Tests.Memory.{Guid.NewGuid()}";
+            var storage = new InMemorySheetViewStateStorage();
+
+            var state = new SheetViewState<RowData>(factory, storage, uniqueKey);
+            state.TreeViewState.selectedIDs = new List<int> { 11 };
+            state.ColumnHeaderState.columns[0].width = 320f;
+            state.Save();
+
+            Assert.That(storage.Values.ContainsKey($"{uniqueKey}.TreeViewState"), Is.True);
+            Assert.That(storage.Values.ContainsKey($"{uniqueKey}.ColumnHeaderState"), Is.True);
+
+            var loaded = new SheetViewState<RowData>(factory, storage, uniqueKey);
+            Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 11 }));
+            Assert.That(loaded.ColumnHeaderState.columns[0].width, Is.EqualTo(320f));
+        }
+
+        private static void ClearSessionStateKeys(string uniqueKey)
+        {
+            SessionState.EraseString($"{uniqueKey}.TreeViewState");
+            SessionState.EraseString($"{uniqueKey}.ColumnHeaderState");
+            SessionState.EraseBool($"{uniqueKey}.TreeViewState{SessionExistsSuffix}");
+            SessionState.EraseBool($"{uniqueKey}.ColumnHeaderState{SessionExistsSuffix}");
         }
     }
 }
