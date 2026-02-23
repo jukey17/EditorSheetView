@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -48,6 +48,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CaptureSnapshot_AddsHistory()
         {
+            // Arrange: 準備します。
             var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
             var serializer = new JsonSheetUndoSerializer<RowData>();
             var rows = new List<RowData> { new RowData { id = 1, name = "one" } };
@@ -56,8 +57,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             try
             {
+                // Act: 実行します。
                 handler.CaptureSnapshot();
 
+                // Assert: 検証します。
                 Assert.That(buffer.Snapshots, Has.Count.EqualTo(1));
                 Assert.That(buffer.Head, Is.EqualTo(0));
                 Assert.That(buffer.Count, Is.EqualTo(1));
@@ -77,6 +80,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void CaptureSnapshot_RespectsMaxHistory()
         {
+            // Arrange: 準備します。
             var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
             var serializer = new JsonSheetUndoSerializer<RowData>();
             var rows = new List<RowData> { new RowData { id = 1, name = "one" } };
@@ -85,12 +89,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             try
             {
+                // Act: 実行します。
                 handler.CaptureSnapshot();
                 rows = new List<RowData> { new RowData { id = 2, name = "two" } };
                 handler.CaptureSnapshot();
                 rows = new List<RowData> { new RowData { id = 3, name = "three" } };
                 handler.CaptureSnapshot();
 
+                // Assert: 検証します。
                 Assert.That(buffer.Snapshots, Has.Count.EqualTo(2));
                 Assert.That(buffer.Count, Is.EqualTo(2));
                 Assert.That(buffer.Head, Is.EqualTo(0));
@@ -114,6 +120,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ApplySnapshot_RestoresState()
         {
+            // Arrange: 準備します。
             var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
             var serializer = new JsonSheetUndoSerializer<RowData>();
             var rows = new List<RowData> { new RowData { id = 1, name = "one" } };
@@ -165,8 +172,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 sort = (col: 0, asc: true);
                 selection = new[] { 9 };
 
+                // Act: 実行します。
                 handler.ApplySnapshot();
 
+                // Assert: 検証します。
                 Assert.That(restoredRows, Is.Not.Null);
                 Assert.That(restoredRows, Has.Count.EqualTo(1));
                 Assert.That(restoredRows[0].id, Is.EqualTo(1));
@@ -190,17 +199,50 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Dispose_CanBeCalledMultipleTimes()
         {
+            // Arrange: 準備します。
             var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
             var serializer = new JsonSheetUndoSerializer<RowData>();
             var handler = CreateHandler(buffer, serializer, () => Array.Empty<RowData>());
 
             try
             {
+                // Act: 実行します。
                 handler.Dispose();
                 handler.Dispose();
             }
             finally
             {
+                UnityEngine.Object.DestroyImmediate(buffer);
+            }
+        }
+
+        /// <summary>
+        /// 依存が不足している場合にスナップショット処理が安全に無視されることを確認します。
+        /// </summary>
+        [Test]
+        public void CaptureSnapshot_DoesNothing_WhenDependenciesAreNull()
+        {
+            // Arrange: 準備します。
+            var buffer = ScriptableObject.CreateInstance<SheetUndoBuffer>();
+            var handler = new SheetUndoHandler<RowData>(
+                buffer,
+                serializer: null,
+                context: null,
+                maxHistory: 8);
+
+            try
+            {
+                // Act: 実行します。
+                handler.CaptureSnapshot();
+                handler.ApplySnapshot();
+
+                // Assert: 検証します。
+                Assert.That(buffer.Snapshots, Is.Empty);
+                Assert.That(buffer.Count, Is.EqualTo(0));
+            }
+            finally
+            {
+                handler.Dispose();
                 UnityEngine.Object.DestroyImmediate(buffer);
             }
         }

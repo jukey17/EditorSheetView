@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -81,6 +81,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ValidateCommand_UsesEvent_WhenCommandCanExecute()
         {
+            // Arrange: 準備します。
             var controller = CreateController(
                 hasFocus: true,
                 selection: new List<int> { 10 });
@@ -90,8 +91,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Copy"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(currentEvent.type, Is.EqualTo(EventType.Used));
         }
 
@@ -101,6 +104,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ValidateCommand_DoesNotUseEvent_WhenCommandCannotExecute()
         {
+            // Arrange: 準備します。
             var controller = CreateController(
                 hasFocus: true,
                 selection: new List<int>());
@@ -110,8 +114,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Copy"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(currentEvent.type, Is.EqualTo(EventType.ValidateCommand));
         }
 
@@ -121,6 +127,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ExecuteCommand_InvokesCopyAction()
         {
+            // Arrange: 準備します。
             var callCount = 0;
             var controller = CreateController(
                 hasFocus: true,
@@ -132,8 +139,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Copy"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(callCount, Is.EqualTo(1));
             Assert.That(currentEvent.type, Is.EqualTo(EventType.Used));
         }
@@ -144,6 +153,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ExecuteCommand_InvokesPasteAction_WhenCanPaste()
         {
+            // Arrange: 準備します。
             var callCount = 0;
             var controller = CreateController(
                 hasFocus: true,
@@ -156,8 +166,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Paste"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(callCount, Is.EqualTo(1));
             Assert.That(currentEvent.type, Is.EqualTo(EventType.Used));
         }
@@ -168,6 +180,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void ExecuteCommand_InvokesDuplicateAction_WithCurrentSelection()
         {
+            // Arrange: 準備します。
             IList<int> capturedSelection = null;
             var expectedSelection = new List<int> { 1, 3, 5 };
             var controller = CreateController(
@@ -180,8 +193,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Duplicate"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(capturedSelection, Is.Not.Null);
             Assert.That(capturedSelection.Count, Is.EqualTo(expectedSelection.Count));
             for (var i = 0; i < expectedSelection.Count; i++)
@@ -199,6 +214,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [TestCase("SoftDelete")]
         public void ExecuteCommand_InvokesRemoveSelectedRows_ForDeleteCommands(string commandName)
         {
+            // Arrange: 準備します。
             var callCount = 0;
             var controller = CreateController(
                 hasFocus: true,
@@ -210,8 +226,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = commandName
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(callCount, Is.EqualTo(1));
             Assert.That(currentEvent.type, Is.EqualTo(EventType.Used));
         }
@@ -222,6 +240,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Handle_DoesNotInvokeAction_WhenHasNoFocus()
         {
+            // Arrange: 準備します。
             var callCount = 0;
             var controller = CreateController(
                 hasFocus: false,
@@ -233,8 +252,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 commandName = "Copy"
             };
 
+            // Act: 実行します。
             InvokeHandle(controller, currentEvent);
 
+            // Assert: 検証します。
             Assert.That(callCount, Is.EqualTo(0));
             Assert.That(currentEvent.type, Is.EqualTo(EventType.ExecuteCommand));
         }
@@ -245,7 +266,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Constructor_ThrowsArgumentNullException_WhenActionsIsNull()
         {
+            // Arrange/Act: 準備と実行を行います。
             var exception = Assert.Throws<ArgumentNullException>(() => new SheetCommandEventController(null));
+
+            // Assert: 検証します。
             Assert.That(exception.ParamName, Is.EqualTo("actions"));
         }
 

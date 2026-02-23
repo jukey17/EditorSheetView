@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using NUnit.Framework;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
@@ -38,12 +38,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Create_UsesRegisteredFactory()
         {
+            // Arrange: 準備します。
             var factory = new TypedSheetCellEditorFactory();
             factory.RegisterEditor<int>(() => new TestEditor("int"));
 
+            // Act: 実行します。
             var member = typeof(DummyRow).GetField(nameof(DummyRow.IntField), BindingFlags.Instance | BindingFlags.Public);
             var editor = factory.Create(member);
 
+            // Assert: 検証します。
             Assert.That(editor, Is.TypeOf<TestEditor>());
             Assert.That(((TestEditor)editor).Id, Is.EqualTo("int"));
         }
@@ -54,6 +57,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Create_PassesMemberToCreator()
         {
+            // Arrange: 準備します。
             var factory = new TypedSheetCellEditorFactory();
             MemberInfo captured = null;
             factory.RegisterEditor<string>(member =>
@@ -62,9 +66,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 return new TestEditor("string");
             });
 
+            // Act: 実行します。
             var memberInfo = typeof(DummyRow).GetField(nameof(DummyRow.StringField), BindingFlags.Instance | BindingFlags.Public);
             factory.Create(memberInfo);
 
+            // Assert: 検証します。
             Assert.That(captured, Is.EqualTo(memberInfo));
         }
 
@@ -74,12 +80,15 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Unregister_RemovesCreator()
         {
+            // Arrange: 準備します。
             var factory = new TypedSheetCellEditorFactory();
             factory.RegisterEditor<int>(() => new TestEditor("int"));
 
+            // Act: 実行します。
             var removed = factory.UnregisterEditor<int>();
             var exists = factory.TryGetCreator(typeof(int), out _);
 
+            // Assert: 検証します。
             Assert.That(removed, Is.True);
             Assert.That(exists, Is.False);
         }
@@ -90,10 +99,41 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Create_ThrowsWhenMissing()
         {
+            // Arrange: 準備します。
             var factory = new TypedSheetCellEditorFactory();
             var member = typeof(DummyRow).GetField(nameof(DummyRow.IntField), BindingFlags.Instance | BindingFlags.Public);
 
+            // Act/Assert: 実行結果を検証します。
             Assert.That(() => factory.Create(member), Throws.TypeOf<NotSupportedException>());
+        }
+
+        /// <summary>
+        /// 未対応メンバー種別が例外になることを確認します。
+        /// </summary>
+        [Test]
+        public void Create_ThrowsWhenMemberTypeIsUnsupported()
+        {
+            // Arrange: 準備します。
+            var factory = new TypedSheetCellEditorFactory();
+            var member = typeof(string).GetMethod(nameof(string.Clone), BindingFlags.Instance | BindingFlags.Public);
+
+            // Act/Assert: 実行結果を検証します。
+            Assert.That(() => factory.Create(member), Throws.TypeOf<NotSupportedException>());
+        }
+
+        /// <summary>
+        /// 型指定登録時に型が<c>null</c>の場合はアサート例外になることを確認します。
+        /// </summary>
+        [Test]
+        public void RegisterEditor_ThrowsAssertionException_WhenTypeIsNull()
+        {
+            // Arrange: 準備します。
+            var factory = new TypedSheetCellEditorFactory();
+
+            // Act/Assert: 実行結果を検証します。
+            Assert.That(
+                () => factory.RegisterEditor(type: null, creator: _ => new TestEditor("x")),
+                Throws.TypeOf<UnityEngine.Assertions.AssertionException>());
         }
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
@@ -91,7 +91,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Constructor_ThrowsArgumentNullException_WhenColumnFactoryIsNull()
         {
+            // Arrange/Act: 準備と実行を行います。
             var exception = Assert.Throws<ArgumentNullException>(() => new SheetViewState<RowData>(null));
+
+            // Assert: 検証します。
             Assert.That(exception.ParamName, Is.EqualTo("columnFactory"));
         }
 
@@ -101,14 +104,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Save_WritesEditorPrefsKeys()
         {
+            // Arrange: 準備します。
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
             var state = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
             try
             {
+                // Act: 実行します。
                 state.Save();
 
+                // Assert: 検証します。
                 Assert.That(EditorPrefs.HasKey($"{uniqueKey}.TreeViewState"), Is.True);
                 Assert.That(EditorPrefs.HasKey($"{uniqueKey}.ColumnHeaderState"), Is.True);
             }
@@ -126,6 +132,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Load_RestoresTreeViewState()
         {
+            // Arrange: 準備します。
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
 
@@ -136,8 +143,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 state.ColumnHeaderState.columns[0].width = 200f;
                 state.Save();
 
+                // Act: 実行します。
                 var loaded = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
+                // Assert: 検証します。
                 Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 42 }));
                 Assert.That(loaded.ColumnHeaderState.columns[0].width, Is.EqualTo(200f));
             }
@@ -155,6 +164,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Load_RestoresVisibleColumns()
         {
+            // Arrange: 準備します。
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.{Guid.NewGuid()}";
 
@@ -164,8 +174,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 state.ColumnHeaderState.visibleColumns = new[] { 1 };
                 state.Save();
 
+                // Act: 実行します。
                 var loaded = new SheetViewState<RowData>(factory, uniqueKey: uniqueKey);
 
+                // Assert: 検証します。
                 Assert.That(loaded.ColumnHeaderState.visibleColumns, Is.EqualTo(new[] { 1 }));
             }
             finally
@@ -182,6 +194,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void Load_RestoresState_WhenUsingSessionStateStorage()
         {
+            // Arrange: 準備します。
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.Session.{Guid.NewGuid()}";
             var storage = new SessionStateSheetViewStateStorage();
@@ -194,8 +207,10 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 state.ColumnHeaderState.visibleColumns = new[] { 0, 1 };
                 state.Save();
 
+                // Act: 実行します。
                 var loaded = new SheetViewState<RowData>(factory, storage, uniqueKey);
 
+                // Assert: 検証します。
                 Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 3, 9 }));
                 Assert.That(loaded.ColumnHeaderState.columns[1].width, Is.EqualTo(260f));
                 Assert.That(loaded.ColumnHeaderState.visibleColumns, Is.EqualTo(new[] { 0, 1 }));
@@ -212,6 +227,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         [Test]
         public void SaveLoad_UsesInjectedStorage()
         {
+            // Arrange: 準備します。
             var factory = new TestColumnFactory();
             var uniqueKey = $"EditorSheetView.Tests.Memory.{Guid.NewGuid()}";
             var storage = new InMemorySheetViewStateStorage();
@@ -221,12 +237,36 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             state.ColumnHeaderState.columns[0].width = 320f;
             state.Save();
 
+            // Assert: 検証します。
             Assert.That(storage.Values.ContainsKey($"{uniqueKey}.TreeViewState"), Is.True);
             Assert.That(storage.Values.ContainsKey($"{uniqueKey}.ColumnHeaderState"), Is.True);
 
+            // Act: 実行します。
             var loaded = new SheetViewState<RowData>(factory, storage, uniqueKey);
+
+            // Assert: 検証します。
             Assert.That(loaded.TreeViewState.selectedIDs, Is.EquivalentTo(new[] { 11 }));
             Assert.That(loaded.ColumnHeaderState.columns[0].width, Is.EqualTo(320f));
+        }
+
+        /// <summary>
+        /// 保存データが無い場合にデフォルト状態が生成されることを確認します。
+        /// </summary>
+        [Test]
+        public void Load_WithoutSavedData_UsesDefaultState()
+        {
+            // Arrange: 準備します。
+            var factory = new TestColumnFactory();
+            var storage = new InMemorySheetViewStateStorage();
+            var uniqueKey = $"EditorSheetView.Tests.Default.{Guid.NewGuid()}";
+
+            // Act: 実行します。
+            var state = new SheetViewState<RowData>(factory, storage, uniqueKey);
+
+            // Assert: 検証します。
+            Assert.That(state.TreeViewState, Is.Not.Null);
+            Assert.That(state.ColumnHeaderState, Is.Not.Null);
+            Assert.That(state.ColumnHeaderState.columns.Length, Is.EqualTo(2));
         }
 
         private static void ClearSessionStateKeys(string uniqueKey)

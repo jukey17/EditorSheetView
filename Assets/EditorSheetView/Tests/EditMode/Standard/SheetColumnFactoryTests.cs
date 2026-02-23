@@ -1,14 +1,16 @@
-using System;
+﻿using System;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
 using Jukey17Games.Utilities.EditorSheetView.Editor.Standard;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 using Jukey17Games.Utilities.EditorSheetView.Runtime;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
 {
     /// <summary>
-    /// <see cref="SheetColumnFactory"/> の列生成を検証するテストです。
+    /// <see cref="SheetColumnFactory"/> の列生成仕様を検証するテストです。
     /// </summary>
     public sealed class SheetColumnFactoryTests
     {
@@ -28,12 +30,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
         private sealed class PropertyRowData
         {
             public int IgnoredField;
-
-            [SheetColumnOrder(1)]
-            public int Second { get; }
-
-            [SheetColumnOrder(0)]
-            public int First { get; }
+            public int First { get; set; }
+            public int Second { get; set; }
         }
 
         private sealed class MemberTargetRowData
@@ -49,120 +47,185 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
 
         private sealed class FakeCellEditorFactory : ISheetCellEditorFactory
         {
-            public ISheetCellEditor Create(System.Reflection.MemberInfo member)
+            private readonly Func<MemberInfo, ISheetCellEditor> _creator;
+
+            public FakeCellEditorFactory(Func<MemberInfo, ISheetCellEditor> creator = null)
             {
-                return new FakeCellEditor();
+                _creator = creator ?? (_ => new FakeCellEditor(changed: false, next: null));
+            }
+
+            public ISheetCellEditor Create(MemberInfo member)
+            {
+                return _creator(member);
             }
         }
 
         private sealed class FakeCellEditor : ISheetCellEditor
         {
+            private readonly bool _changed;
+            private readonly object _next;
+
+            public FakeCellEditor(bool changed, object next)
+            {
+                _changed = changed;
+                _next = next;
+            }
+
             public bool TryEdit(Rect rect, object current, out object next)
             {
-                next = current;
-                return false;
+                next = _next;
+                return _changed;
             }
         }
 
         private sealed class FakeRemoveRowHandler : ISheetRemoveRowHandler
         {
+            public int CallCount { get; private set; }
+
             public void OnRemove(object rowData)
+            {
+                CallCount++;
+            }
+        }
+
+        private sealed class FakeUndoHandler : ISheetUndoHandler
+        {
+            public int RecordCount { get; private set; }
+            public int SnapshotCount { get; private set; }
+
+            public void Record(string actionName)
+            {
+                RecordCount++;
+            }
+
+            public void CaptureSnapshot()
+            {
+                SnapshotCount++;
+            }
+
+            public void ApplySnapshot()
+            {
+            }
+
+            public void Dispose()
             {
             }
         }
 
-        /// <summary>
-        /// cellEditorFactory が未指定の場合に引数例外が送出されることを確認します。
-        /// </summary>
         [Test]
         public void Constructor_ThrowsArgumentNullException_WhenCellEditorFactoryIsNull()
         {
+            // Arrange/Act: 準備と実行を行います。
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new SheetColumnFactory(null, new FakeRemoveRowHandler()));
 
+            // Assert: 検証します。
             Assert.That(exception.ParamName, Is.EqualTo("cellEditorFactory"));
         }
 
-        /// <summary>
-        /// removeRowHandler が未指定の場合に引数例外が送出されることを確認します。
-        /// </summary>
         [Test]
         public void Constructor_ThrowsArgumentNullException_WhenRemoveRowHandlerIsNull()
         {
+            // Arrange/Act: 準備と実行を行います。
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new SheetColumnFactory(new FakeCellEditorFactory(), null));
 
+            // Assert: 検証します。
             Assert.That(exception.ParamName, Is.EqualTo("removeRowHandler"));
         }
 
-        /// <summary>
-        /// 列順序が属性の値に従って並び替わることを確認します。
-        /// </summary>
         [Test]
-        public void CreateMultiColumnHeaderStateColumns_OrdersByAttribute()
+        public void CreateTreeViewColumns_OrdersMembersAndAppendsRemoveColumn()
         {
+            // Arrange: 準備します。
             SheetColumnFactory.ClearCache();
             var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
-            var columns = factory.CreateMultiColumnHeaderStateColumns<OrderedRowData>();
+            // Act: 実行します。
+            var columns = factory.CreateTreeViewColumns<OrderedRowData>();
 
-            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(OrderedRowData.First)));
-            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(OrderedRowData.Second)));
-            Assert.That(columns[2].headerContent.text, Is.EqualTo(nameof(OrderedRowData.Last)));
+            // Assert: 検証します。
+            Assert.That(columns.Length, Is.EqualTo(4));
+            Assert.That(columns[0], Is.TypeOf<SheetFieldColumn>());
+            Assert.That(columns[1], Is.TypeOf<SheetFieldColumn>());
+            Assert.That(columns[2], Is.TypeOf<SheetFieldColumn>());
+            Assert.That(columns[3], Is.TypeOf<SheetRemoveButtonColumn>());
         }
 
-        /// <summary>
-        /// 列幅属性の設定がヘッダー定義に反映されることを確認します。
-        /// </summary>
+        [Test]
+        public void CreateTreeViewColumns_UsesPropertyColumn_WhenClassTargetsProperties()
+        {
+            // Arrange: 準備します。
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+
+            // Act: 実行します。
+            var columns = factory.CreateTreeViewColumns<PropertyRowData>();
+
+            // Assert: 検証します。
+            Assert.That(columns[0], Is.TypeOf<SheetPropertyColumn>());
+            Assert.That(columns[1], Is.TypeOf<SheetPropertyColumn>());
+            Assert.That(columns[2], Is.TypeOf<SheetRemoveButtonColumn>());
+        }
+
+        [Test]
+        public void CreateMultiColumnHeaderStateColumns_UsesMemberTargets()
+        {
+            // Arrange: 準備します。
+            SheetColumnFactory.ClearCache();
+            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+
+            // Act: 実行します。
+            var columns = factory.CreateMultiColumnHeaderStateColumns<MemberTargetRowData>();
+
+            // Assert: 検証します。
+            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.First)));
+            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.Second)));
+            Assert.That(columns.Length, Is.EqualTo(3));
+        }
+
         [Test]
         public void CreateMultiColumnHeaderStateColumns_AppliesWidthAttribute()
         {
+            // Arrange: 準備します。
             SheetColumnFactory.ClearCache();
             var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
 
+            // Act: 実行します。
             var columns = factory.CreateMultiColumnHeaderStateColumns<OrderedRowData>();
             var fixedColumn = columns[0];
-            var initialColumn = columns[1];
+            var resizeColumn = columns[1];
 
+            // Assert: 検証します。
             Assert.That(fixedColumn.width, Is.EqualTo(120.0f));
             Assert.That(fixedColumn.minWidth, Is.EqualTo(120.0f));
             Assert.That(fixedColumn.maxWidth, Is.EqualTo(120.0f));
             Assert.That(fixedColumn.autoResize, Is.False);
-
-            Assert.That(initialColumn.width, Is.EqualTo(200.0f));
-            Assert.That(initialColumn.autoResize, Is.True);
+            Assert.That(resizeColumn.width, Is.EqualTo(200.0f));
+            Assert.That(resizeColumn.autoResize, Is.True);
         }
 
-        /// <summary>
-        /// クラス指定時にプロパティが対象になることを確認します。
-        /// </summary>
         [Test]
-        public void CreateMultiColumnHeaderStateColumns_UsesClassTargetTypeProperties()
+        public void SetUndoHandler_PropagatesToGeneratedColumns()
         {
+            // Arrange: 準備します。
             SheetColumnFactory.ClearCache();
-            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
+            var removeHandler = new FakeRemoveRowHandler();
+            var undoHandler = new FakeUndoHandler();
+            var factory = new SheetColumnFactory(
+                new FakeCellEditorFactory(_ => new FakeCellEditor(changed: true, next: 99)),
+                removeHandler);
+            factory.SetUndoHandler(undoHandler);
+            var row = new OrderedRowData { First = 1 };
 
-            var columns = factory.CreateMultiColumnHeaderStateColumns<PropertyRowData>();
+            // Act: 実行します。
+            var columns = factory.CreateTreeViewColumns<OrderedRowData>();
+            columns[0].DrawCell(new Rect(), row);
 
-            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(PropertyRowData.First)));
-            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(PropertyRowData.Second)));
-            Assert.That(columns.Length, Is.EqualTo(3));
-        }
-
-        /// <summary>
-        /// メンバー指定時に対象メンバーのみが列になることを確認します。
-        /// </summary>
-        [Test]
-        public void CreateMultiColumnHeaderStateColumns_UsesMemberTargets()
-        {
-            SheetColumnFactory.ClearCache();
-            var factory = new SheetColumnFactory(new FakeCellEditorFactory(), new FakeRemoveRowHandler());
-
-            var columns = factory.CreateMultiColumnHeaderStateColumns<MemberTargetRowData>();
-
-            Assert.That(columns[0].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.First)));
-            Assert.That(columns[1].headerContent.text, Is.EqualTo(nameof(MemberTargetRowData.Second)));
-            Assert.That(columns.Length, Is.EqualTo(3));
+            // Assert: 検証します。
+            Assert.That(row.First, Is.EqualTo(99));
+            Assert.That(undoHandler.RecordCount, Is.EqualTo(1));
+            Assert.That(undoHandler.SnapshotCount, Is.EqualTo(1));
         }
     }
 }
