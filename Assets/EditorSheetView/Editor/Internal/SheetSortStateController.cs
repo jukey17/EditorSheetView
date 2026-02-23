@@ -4,28 +4,34 @@ using UnityEditor.IMGUI.Controls;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 {
+    internal interface ISheetSortStateActions
+    {
+        void Reload();
+        void UpdateSelection();
+    }
+
     internal sealed class SheetSortStateController<TRowData>
     {
         private readonly MultiColumnHeader _multiColumnHeader;
         private readonly ISheetColumn[] _columns;
         private readonly SheetRowStore<TRowData> _rowStore;
         private readonly ISheetUndoHandler _undoHandler;
-        private readonly Action _reload;
+        private readonly ISheetSortStateActions _actions;
         private bool _isViewStateDirty;
         private bool _suppressSortingChanged;
 
         public SheetSortStateController(
+            ISheetSortStateActions actions,
             MultiColumnHeader multiColumnHeader,
             ISheetColumn[] columns,
             SheetRowStore<TRowData> rowStore,
-            ISheetUndoHandler undoHandler,
-            Action reload)
+            ISheetUndoHandler undoHandler = null)
         {
+            _actions = actions ?? throw new ArgumentNullException(nameof(actions));
             _multiColumnHeader = multiColumnHeader ?? throw new ArgumentNullException(nameof(multiColumnHeader));
             _columns = columns ?? throw new ArgumentNullException(nameof(columns));
             _rowStore = rowStore ?? throw new ArgumentNullException(nameof(rowStore));
             _undoHandler = undoHandler;
-            _reload = reload ?? throw new ArgumentNullException(nameof(reload));
         }
 
         public (int columnIndex, bool ascending) GetSortState()
@@ -93,7 +99,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             _isViewStateDirty = true;
         }
 
-        public void ApplyViewStateIfDirty(Func<int[]> selectionProvider, Action<int[]> selectionApplier)
+        public void ApplyViewStateIfDirty()
         {
             if (!_isViewStateDirty)
             {
@@ -102,10 +108,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 
             _isViewStateDirty = false;
             ApplySortStateFromHeader();
-            _reload();
-
-            var selection = selectionProvider?.Invoke();
-            selectionApplier?.Invoke(selection);
+            _actions.Reload();
+            _actions.UpdateSelection();
         }
 
         private void ApplySortStateFromHeader()
@@ -155,7 +159,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 
             if (reload)
             {
-                _reload();
+                _actions.Reload();
             }
 
             if (recordUndo)

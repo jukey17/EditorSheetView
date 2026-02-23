@@ -235,11 +235,30 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
 
         private static void ApplyViewStateIfDirty(SheetTreeView<RowData> treeView)
         {
-            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
-            var method = typeof(SheetTreeView<RowData>).GetMethod(
-                "ApplyViewStateIfDirty",
+            // NOTE: ApplyViewStateIfDirtyはSheetSortStateControllerへ移動したためフィールド経由で呼び出します。
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_sortStateController",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            method.Invoke(treeView, null);
+            if (field == null)
+            {
+                throw new InvalidOperationException("SheetTreeView._sortStateControllerの取得に失敗しました。");
+            }
+
+            var controller = field.GetValue(treeView);
+            if (controller == null)
+            {
+                throw new InvalidOperationException("SheetSortStateControllerが未初期化です。");
+            }
+
+            var method = controller.GetType().GetMethod(
+                "ApplyViewStateIfDirty",
+                BindingFlags.Instance | BindingFlags.Public);
+            if (method == null)
+            {
+                throw new InvalidOperationException("SheetSortStateController.ApplyViewStateIfDirtyの取得に失敗しました。");
+            }
+
+            method.Invoke(controller, null);
         }
 
         private static MultiColumnHeader GetHeader(SheetTreeView<RowData> treeView)

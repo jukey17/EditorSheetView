@@ -1,26 +1,112 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 {
+    internal interface ISheetRowContextMenuActions
+    {
+        void SetSelection(IList<int> selection);
+        void Reload();
+    }
+
     internal sealed class SheetRowContextMenuActions<TRowData>
     {
+        private const string ClipboardFormat = "EditorSheetView.RowClipboard";
+        private const int ClipboardFormatVersion = 1;
+
         private readonly SheetRowStore<TRowData> _rowStore;
         private readonly ISheetRowDataCloner<TRowData> _rowDataCloner;
         private readonly ISheetUndoHandler _undoHandler;
-        private readonly Action _reload;
+        private readonly ISheetRowContextMenuActions _actions;
 
         public SheetRowContextMenuActions(
+            ISheetRowContextMenuActions actions,
             SheetRowStore<TRowData> rowStore,
             ISheetRowDataCloner<TRowData> rowDataCloner,
-            ISheetUndoHandler undoHandler,
-            Action reload)
+            ISheetUndoHandler undoHandler = null)
         {
+            _actions = actions ?? throw new ArgumentNullException(nameof(actions));
             _rowStore = rowStore ?? throw new ArgumentNullException(nameof(rowStore));
             _rowDataCloner = rowDataCloner ?? throw new ArgumentNullException(nameof(rowDataCloner));
             _undoHandler = undoHandler;
-            _reload = reload ?? throw new ArgumentNullException(nameof(reload));
+        }
+
+        public int CopyRow(int id)
+        {
+            if (!_rowStore.TryGetRowIndex(id, out var index))
+            {
+                return 0;
+            }
+
+            return WriteRowsToClipboard(new[] { _rowStore.GetRow(index) });
+        }
+
+        public int CopyRows(IList<int> selection)
+        {
+            if (selection == null || selection.Count == 0)
+            {
+                return 0;
+            }
+
+            var indicesToCopy = _rowStore.CollectIndicesByRowIds(selection);
+            if (indicesToCopy.Count == 0)
+            {
+                return 0;
+            }
+
+            // NOTE: 貼り付け時の順序を安定させるため、表示順に並べてコピーします。
+            indicesToCopy.Sort();
+
+            var rows = new List<TRowData>(indicesToCopy.Count);
+            for (var i = 0; i < indicesToCopy.Count; i++)
+            {
+                rows.Add(_rowStore.GetRow(indicesToCopy[i]));
+            }
+
+            return WriteRowsToClipboard(rows);
+        }
+
+        public bool CanPasteRowsFromClipboard()
+        {
+            return TryReadRowsFromClipboard(out _);
+        }
+
+        public int PasteRowsAfterRow(int id)
+        {
+            if (!_rowStore.TryGetRowIndex(id, out var index))
+            {
+                return 0;
+            }
+
+            return PasteRows(index + 1);
+        }
+
+        public int PasteRowsAfterSelection(IList<int> selection)
+        {
+            var indices = _rowStore.CollectIndicesByRowIds(selection);
+            if (indices.Count == 0)
+            {
+                return PasteRowsAtEnd();
+            }
+
+            var maxIndex = indices[0];
+            for (var i = 1; i < indices.Count; i++)
+            {
+                if (indices[i] > maxIndex)
+                {
+                    maxIndex = indices[i];
+                }
+            }
+
+            return PasteRows(maxIndex + 1);
+        }
+
+        public int PasteRowsAtEnd()
+        {
+            return PasteRows(_rowStore.RowCount);
         }
 
         public void DuplicateRow(int id)
@@ -33,7 +119,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             _undoHandler?.Record("Duplicate");
             var copy = _rowDataCloner.Clone(_rowStore.GetRow(index));
             _rowStore.InsertRow(index + 1, copy);
-            _reload();
+            _actions.Reload();
             _undoHandler?.CaptureSnapshot();
         }
 
@@ -61,7 +147,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
                 _rowStore.InsertRow(index + 1, copy);
             }
 
-            _reload();
+            _actions.Reload();
             _undoHandler?.CaptureSnapshot();
         }
 
@@ -74,7 +160,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
 
             _undoHandler?.Record("Delete");
             _rowStore.RemoveAt(index);
-            _reload();
+            _actions.Reload();
             _undoHandler?.CaptureSnapshot();
         }
 
@@ -94,6 +180,104 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             }
 
             return false;
+        }
+
+        private static int WriteRowsToClipboard(IReadOnlyList<TRowData> rows)
+        {
+            if (rows == null || rows.Count == 0)
+            {
+                return 0;
+            }
+
+            var payload = new RowClipboardPayload
+            {
+                format = ClipboardFormat,
+                version = ClipboardFormatVersion,
+                rowType = typeof(TRowData).FullName,
+                rows = new List<TRowData>(rows)
+            };
+            EditorGUIUtility.systemCopyBuffer = JsonUtility.ToJson(payload);
+            return rows.Count;
+        }
+
+        private int PasteRows(int insertIndex)
+        {
+            if (!TryReadRowsFromClipboard(out var rows) || rows.Count == 0)
+            {
+                return 0;
+            }
+
+            var clampedInsertIndex = insertIndex;
+            if (clampedInsertIndex < 0)
+            {
+                clampedInsertIndex = 0;
+            }
+            else if (clampedInsertIndex > _rowStore.RowCount)
+            {
+                clampedInsertIndex = _rowStore.RowCount;
+            }
+
+            _undoHandler?.Record("Paste");
+
+            var pastedCount = rows.Count;
+            for (var i = 0; i < pastedCount; i++)
+            {
+                var copy = _rowDataCloner.Clone(rows[i]);
+                _rowStore.InsertRow(clampedInsertIndex + i, copy);
+            }
+
+            var pastedRowIds = new List<int>(pastedCount);
+            for (var i = 0; i < pastedCount; i++)
+            {
+                pastedRowIds.Add(_rowStore.Entries[clampedInsertIndex + i].Id);
+            }
+
+            _actions.Reload();
+            _actions.SetSelection(pastedRowIds);
+            _undoHandler?.CaptureSnapshot();
+            return pastedCount;
+        }
+
+        private static bool TryReadRowsFromClipboard(out List<TRowData> rows)
+        {
+            rows = null;
+            var json = EditorGUIUtility.systemCopyBuffer;
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            RowClipboardPayload payload;
+            try
+            {
+                payload = JsonUtility.FromJson<RowClipboardPayload>(json);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            if (payload == null
+                || payload.format != ClipboardFormat
+                || payload.version != ClipboardFormatVersion
+                || payload.rowType != typeof(TRowData).FullName
+                || payload.rows == null
+                || payload.rows.Count == 0)
+            {
+                return false;
+            }
+
+            rows = payload.rows;
+            return true;
+        }
+
+        [Serializable]
+        private sealed class RowClipboardPayload
+        {
+            public string format;
+            public int version;
+            public string rowType;
+            public List<TRowData> rows;
         }
     }
 }

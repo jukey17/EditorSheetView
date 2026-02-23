@@ -31,7 +31,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
     /// }
     /// </code>
     /// </example>
-    public sealed class SheetTreeView<TRowData> : TreeView<int>
+    public sealed partial class SheetTreeView<TRowData> : TreeView<int>
     {
         /// <summary>
         /// 現在の行データを配列化して取得します。
@@ -67,12 +67,48 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return _rowStore.GetRow(index);
         }
 
+        /// <summary>
+        /// 選択中の行をクリップボードへJSON形式でコピーします。
+        /// </summary>
+        /// <returns>コピーした行数を返却します。</returns>
+        public int CopySelectedRowsToClipboard()
+        {
+            var selection = GetSelection();
+            return _rowContextMenuActions.CopyRows(selection);
+        }
+
+        /// <summary>
+        /// クリップボードに貼り付け可能な行データがあるかどうかを取得します。
+        /// </summary>
+        /// <returns>貼り付け可能なデータがある場合は <see langword="true"/> を返却します。</returns>
+        public bool CanPasteRowsFromClipboard()
+        {
+            return _rowContextMenuActions.CanPasteRowsFromClipboard();
+        }
+
+        /// <summary>
+        /// クリップボード上の行データを貼り付けます。
+        /// </summary>
+        /// <returns>貼り付けた行数を返却します。</returns>
+        public int PasteRowsFromClipboard()
+        {
+            var selection = GetSelection();
+            if (selection is { Count: > 0 })
+            {
+                return _rowContextMenuActions.PasteRowsAfterSelection(selection);
+            }
+
+            return _rowContextMenuActions.PasteRowsAtEnd();
+        }
+
         private readonly SheetRowStore<TRowData> _rowStore;
         private readonly ISheetColumn[] _columns;
         private readonly ISheetUndoHandler _undoHandler;
         private readonly SheetCellDrawer _cellDrawer;
         private readonly SheetSortStateController<TRowData> _sortStateController;
         private readonly SheetRowContextMenuActions<TRowData> _rowContextMenuActions;
+        private readonly SheetContextMenuController<TRowData> _contextMenuController;
+        private readonly SheetCommandEventController _commandEventController;
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
 
@@ -102,51 +138,26 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _rowStore = new SheetRowStore<TRowData>(logger);
             _cellDrawer = new SheetCellDrawer(GetColumnName, logger);
             _sortStateController = new SheetSortStateController<TRowData>(
+                new SheetSortStateActionsAdapter(this),
                 multiColumnHeader,
                 _columns,
                 _rowStore,
-                _undoHandler,
-                Reload);
+                _undoHandler);
             _rowContextMenuActions = new SheetRowContextMenuActions<TRowData>(
+                new SheetRowContextMenuActionsAdapter(this),
                 _rowStore,
                 effectiveRowDataCloner,
-                _undoHandler,
-                Reload);
+                _undoHandler);
+            _contextMenuController = new SheetContextMenuController<TRowData>(
+                new SheetContextMenuActionsAdapter(this),
+                _rowStore,
+                _rowContextMenuActions);
+            _commandEventController = new SheetCommandEventController(new SheetCommandEventActionsAdapter(this));
 
             multiColumnHeader.sortingChanged += OnSortingChanged;
             multiColumnHeader.visibleColumnsChanged += OnVisibleColumnsChanged;
 
             Reload();
-        }
-
-        private static TreeViewState<int> RequireTreeViewState(ISheetTreeViewState treeViewState)
-        {
-            if (treeViewState == null)
-            {
-                throw new ArgumentNullException(nameof(treeViewState));
-            }
-
-            if (treeViewState.TreeViewState == null)
-            {
-                throw new ArgumentException("TreeViewStateが未設定です。", nameof(treeViewState));
-            }
-
-            return treeViewState.TreeViewState;
-        }
-
-        private static MultiColumnHeaderState RequireColumnHeaderState(ISheetTreeViewState treeViewState)
-        {
-            if (treeViewState == null)
-            {
-                throw new ArgumentNullException(nameof(treeViewState));
-            }
-
-            if (treeViewState.ColumnHeaderState == null)
-            {
-                throw new ArgumentException("ColumnHeaderStateが未設定です。", nameof(treeViewState));
-            }
-
-            return treeViewState.ColumnHeaderState;
         }
 
         /// <summary>
@@ -288,12 +299,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         public void DrawExpand()
         {
-            ApplyViewStateIfDirty();
+            _sortStateController.ApplyViewStateIfDirty();
             var rect = EditorGUILayout.GetControlRect(
                 false,
                 GUILayout.ExpandWidth(true),
                 GUILayout.ExpandHeight(true));
             OnGUI(rect);
+            _commandEventController.Handle(Event.current);
         }
 
         /// <summary>
@@ -468,52 +480,18 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         protected override void ContextClickedItem(int id)
         {
-            if (!_rowStore.TryGetRowIndex(id, out _))
+            _contextMenuController.ShowForRow(id);
+        }
+
+        private void SetSelectionFromContextAction(IList<int> selection)
+        {
+            if (selection == null || selection.Count == 0)
             {
+                SetSelection(new List<int>());
                 return;
             }
 
-            var selection = GetSelection();
-            var useSelection = selection is { Count: > 1 }
-                               && SheetRowContextMenuActions<TRowData>.SelectionContains(selection, id);
-
-            var menu = new GenericMenu();
-            menu.AddItem(new GUIContent("Duplicate"), false, () =>
-            {
-                if (useSelection)
-                {
-                    DuplicateSelectedRows(selection);
-                    return;
-                }
-
-                DuplicateRow(id);
-            });
-            menu.AddItem(new GUIContent("Delete"), false, () =>
-            {
-                if (useSelection)
-                {
-                    RemoveSelectedRows();
-                    return;
-                }
-
-                DeleteRow(id);
-            });
-            menu.ShowAsContext();
-        }
-
-        private void DuplicateRow(int id)
-        {
-            _rowContextMenuActions.DuplicateRow(id);
-        }
-
-        private void DuplicateSelectedRows(IList<int> selection)
-        {
-            _rowContextMenuActions.DuplicateSelectedRows(selection);
-        }
-
-        private void DeleteRow(int id)
-        {
-            _rowContextMenuActions.DeleteRow(id);
+            SetSelection(new List<int>(selection), TreeViewSelectionOptions.None);
         }
 
         private void OnSortingChanged(MultiColumnHeader header)
@@ -540,7 +518,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private string GetColumnName(int columnIndex)
         {
             var columnHeaderState = multiColumnHeader.state;
-            if (columnHeaderState?.columns == null || columnIndex < 0 || columnIndex >= columnHeaderState.columns.Length)
+            if (columnHeaderState?.columns == null || columnIndex < 0 ||
+                columnIndex >= columnHeaderState.columns.Length)
             {
                 return $"Column {columnIndex}";
             }
@@ -554,11 +533,34 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return content.text;
         }
 
-        private void ApplyViewStateIfDirty()
+        private static TreeViewState<int> RequireTreeViewState(ISheetTreeViewState treeViewState)
         {
-            _sortStateController.ApplyViewStateIfDirty(
-                () => state.selectedIDs?.ToArray(),
-                SetSelectionArray);
+            if (treeViewState == null)
+            {
+                throw new ArgumentNullException(nameof(treeViewState));
+            }
+
+            if (treeViewState.TreeViewState == null)
+            {
+                throw new ArgumentException("TreeViewStateが未設定です。", nameof(treeViewState));
+            }
+
+            return treeViewState.TreeViewState;
+        }
+
+        private static MultiColumnHeaderState RequireColumnHeaderState(ISheetTreeViewState treeViewState)
+        {
+            if (treeViewState == null)
+            {
+                throw new ArgumentNullException(nameof(treeViewState));
+            }
+
+            if (treeViewState.ColumnHeaderState == null)
+            {
+                throw new ArgumentException("ColumnHeaderStateが未設定です。", nameof(treeViewState));
+            }
+
+            return treeViewState.ColumnHeaderState;
         }
 
         private sealed class RowItem : TreeViewItem<int>
@@ -573,5 +575,3 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 }
-
-

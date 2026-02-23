@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
+using Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 {
@@ -118,6 +120,31 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             {
                 TreeViewState = treeViewState;
                 ColumnHeaderState = columnHeaderState;
+            }
+        }
+
+        private sealed class FakeUndoHandler : ISheetUndoHandler
+        {
+            public int SnapshotCount { get; private set; }
+            public int RecordCount => ActionNames.Count;
+            public List<string> ActionNames { get; } = new();
+
+            public void Record(string actionName)
+            {
+                ActionNames.Add(actionName);
+            }
+
+            public void CaptureSnapshot()
+            {
+                SnapshotCount++;
+            }
+
+            public void ApplySnapshot()
+            {
+            }
+
+            public void Dispose()
+            {
             }
         }
 
@@ -265,7 +292,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             tree.AddRow(new RowData { Id = 1, Name = "one" });
 
             var rowId = tree.GetRowIdArray()[0];
-            InvokeDuplicateRow(tree, rowId);
+            InvokeContextActionDuplicateRow(tree, rowId);
 
             Assert.That(cloner.CalledCount, Is.EqualTo(1));
             Assert.That(tree.RowCount, Is.EqualTo(2));
@@ -393,7 +420,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             var root = BuildRoot(tree);
             var selection = new List<int> { root.children[0].id, root.children[2].id };
-            InvokeDuplicateSelectedRows(tree, selection);
+            InvokeContextActionDuplicateSelectedRows(tree, selection);
 
             Assert.That(cloner.CalledCount, Is.EqualTo(2));
             Assert.That(tree.RowCount, Is.EqualTo(5));
@@ -402,6 +429,134 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(tree.GetRow(2).Id, Is.EqualTo(2));
             Assert.That(tree.GetRow(3).Id, Is.EqualTo(3));
             Assert.That(tree.GetRow(4).Id, Is.EqualTo(3));
+        }
+
+        /// <summary>
+        /// Copy→Pasteで件数・順序・値が一致することを確認します。
+        /// </summary>
+        [Test]
+        public void CopyPasteRows_PreservesCountOrderAndValues()
+        {
+            var previousClipboard = EditorGUIUtility.systemCopyBuffer;
+            try
+            {
+                var tree = CreateTreeView();
+                tree.AddRow(new RowData { Id = 1, Name = "one" });
+                tree.AddRow(new RowData { Id = 2, Name = "two" });
+                tree.AddRow(new RowData { Id = 3, Name = "three" });
+
+                var rowIds = tree.GetRowIdArray();
+                tree.SetSelectionArray(new[] { rowIds[0], rowIds[2] });
+                var copiedCount = tree.CopySelectedRowsToClipboard();
+
+                tree.SetSelectionArray(new[] { rowIds[1] });
+                var pastedCount = tree.PasteRowsFromClipboard();
+
+                Assert.That(copiedCount, Is.EqualTo(2));
+                Assert.That(pastedCount, Is.EqualTo(2));
+                Assert.That(tree.RowCount, Is.EqualTo(5));
+                Assert.That(tree.GetRow(0).Id, Is.EqualTo(1));
+                Assert.That(tree.GetRow(1).Id, Is.EqualTo(2));
+                Assert.That(tree.GetRow(2).Id, Is.EqualTo(1));
+                Assert.That(tree.GetRow(3).Id, Is.EqualTo(3));
+                Assert.That(tree.GetRow(4).Id, Is.EqualTo(3));
+                Assert.That(tree.GetRow(2), Is.Not.SameAs(tree.GetRow(0)));
+                Assert.That(tree.GetRow(3), Is.Not.SameAs(tree.GetRow(4)));
+            }
+            finally
+            {
+                EditorGUIUtility.systemCopyBuffer = previousClipboard;
+            }
+        }
+
+        /// <summary>
+        /// 選択なしのCopyが安全に無視されることを確認します。
+        /// </summary>
+        [Test]
+        public void CopySelectedRowsToClipboard_ReturnsZero_WhenSelectionIsEmpty()
+        {
+            var previousClipboard = EditorGUIUtility.systemCopyBuffer;
+            try
+            {
+                var tree = CreateTreeView();
+                tree.AddRow(new RowData { Id = 1, Name = "one" });
+                EditorGUIUtility.systemCopyBuffer = "sentinel";
+
+                tree.SetSelectionArray(Array.Empty<int>());
+                var copiedCount = tree.CopySelectedRowsToClipboard();
+
+                Assert.That(copiedCount, Is.EqualTo(0));
+                Assert.That(EditorGUIUtility.systemCopyBuffer, Is.EqualTo("sentinel"));
+            }
+            finally
+            {
+                EditorGUIUtility.systemCopyBuffer = previousClipboard;
+            }
+        }
+
+        /// <summary>
+        /// 無効なクリップボードデータが貼り付けで無視されることを確認します。
+        /// </summary>
+        [Test]
+        public void PasteRowsFromClipboard_ReturnsZero_WhenClipboardIsInvalid()
+        {
+            var previousClipboard = EditorGUIUtility.systemCopyBuffer;
+            try
+            {
+                var undoHandler = new FakeUndoHandler();
+                var tree = CreateTreeView(undoHandler: undoHandler);
+                tree.SetRows(new List<RowData>
+                {
+                    new RowData { Id = 1, Name = "one" }
+                });
+                EditorGUIUtility.systemCopyBuffer = "invalid-json";
+
+                var pastedCount = tree.PasteRowsFromClipboard();
+
+                Assert.That(pastedCount, Is.EqualTo(0));
+                Assert.That(tree.RowCount, Is.EqualTo(1));
+                Assert.That(undoHandler.RecordCount, Is.EqualTo(0));
+                Assert.That(undoHandler.SnapshotCount, Is.EqualTo(0));
+            }
+            finally
+            {
+                EditorGUIUtility.systemCopyBuffer = previousClipboard;
+            }
+        }
+
+        /// <summary>
+        /// 貼り付け成功時にUndoスナップショットが記録されることを確認します。
+        /// </summary>
+        [Test]
+        public void PasteRowsFromClipboard_RecordsUndoSnapshot_WhenSucceeded()
+        {
+            var previousClipboard = EditorGUIUtility.systemCopyBuffer;
+            try
+            {
+                var undoHandler = new FakeUndoHandler();
+                var tree = CreateTreeView(undoHandler: undoHandler);
+
+                tree.SetRows(new List<RowData>
+                {
+                    new RowData { Id = 1, Name = "one" },
+                    new RowData { Id = 2, Name = "two" }
+                });
+                var rowIds = tree.GetRowIdArray();
+
+                tree.SetSelectionArray(new[] { rowIds[0] });
+                var copiedCount = tree.CopySelectedRowsToClipboard();
+                var pastedCount = tree.PasteRowsFromClipboard();
+
+                Assert.That(copiedCount, Is.EqualTo(1));
+                Assert.That(pastedCount, Is.EqualTo(1));
+                Assert.That(undoHandler.RecordCount, Is.EqualTo(1));
+                Assert.That(undoHandler.ActionNames[0], Is.EqualTo("Paste"));
+                Assert.That(undoHandler.SnapshotCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                EditorGUIUtility.systemCopyBuffer = previousClipboard;
+            }
         }
 
         /// <summary>
@@ -431,18 +586,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(GetLoggedCellErrorCount(tree), Is.EqualTo(1));
         }
 
-        private static SheetTreeView<RowData> CreateTreeView(ISheetRowDataCloner<RowData> rowDataCloner = null)
+        private static SheetTreeView<RowData> CreateTreeView(
+            ISheetRowDataCloner<RowData> rowDataCloner = null,
+            ISheetUndoHandler undoHandler = null)
         {
             var columns = new ISheetColumn[]
             {
                 new TestColumn((a, b) => ((RowData)a).Id.CompareTo(((RowData)b).Id))
             };
-            return CreateTreeViewWithColumns(columns, rowDataCloner, NoOpLogger);
+            return CreateTreeViewWithColumns(columns, rowDataCloner, undoHandler, NoOpLogger);
         }
 
         private static SheetTreeView<RowData> CreateTreeViewWithColumns(
             ISheetColumn[] columns,
             ISheetRowDataCloner<RowData> rowDataCloner = null,
+            ISheetUndoHandler undoHandler = null,
             ILogger logger = null)
         {
             var factory = new TestColumnFactory(columns);
@@ -452,7 +610,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             return new SheetTreeView<RowData>(
                 treeViewState,
                 factory,
-                null,
+                undoHandler,
                 rowDataCloner ?? new TestRowDataCloner(),
                 logger ?? NoOpLogger);
         }
@@ -520,29 +678,48 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
         private static void InvokeApplyViewStateIfDirty(SheetTreeView<RowData> tree)
         {
-            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
-            var method = typeof(SheetTreeView<RowData>).GetMethod(
+            // NOTE: ApplyViewStateIfDirtyはSheetSortStateControllerへ移動したためフィールド経由で呼び出します。
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_sortStateController",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field == null)
+            {
+                throw new InvalidOperationException("SheetTreeView._sortStateControllerの取得に失敗しました。");
+            }
+
+            var controller = field.GetValue(tree);
+            if (controller == null)
+            {
+                throw new InvalidOperationException("SheetSortStateControllerが未初期化です。");
+            }
+
+            var method = controller.GetType().GetMethod(
                 "ApplyViewStateIfDirty",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            method.Invoke(tree, null);
+                BindingFlags.Instance | BindingFlags.Public);
+            if (method == null)
+            {
+                throw new InvalidOperationException("SheetSortStateController.ApplyViewStateIfDirtyの取得に失敗しました。");
+            }
+
+            method.Invoke(controller, null);
         }
 
-        private static void InvokeDuplicateRow(SheetTreeView<RowData> tree, int id)
+        private static void InvokeContextActionDuplicateRow(SheetTreeView<RowData> tree, int id)
         {
-            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
-            var method = typeof(SheetTreeView<RowData>).GetMethod(
-                "DuplicateRow",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            method.Invoke(tree, new object[] { id });
+            // NOTE: Internalクラスを直接参照できないためリフレクションを使います。
+            var action = GetRowContextMenuAction(tree);
+            var method = action.GetType().GetMethod("DuplicateRow", BindingFlags.Instance | BindingFlags.Public);
+            method.Invoke(action, new object[] { id });
         }
 
-        private static void InvokeDuplicateSelectedRows(SheetTreeView<RowData> tree, IList<int> selection)
+        private static void InvokeContextActionDuplicateSelectedRows(
+            SheetTreeView<RowData> tree,
+            IList<int> selection)
         {
-            // NOTE: 非公開メソッドを呼び出すためリフレクションを使います。
-            var method = typeof(SheetTreeView<RowData>).GetMethod(
-                "DuplicateSelectedRows",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            method.Invoke(tree, new object[] { selection });
+            // NOTE: Internalクラスを直接参照できないためリフレクションを使います。
+            var action = GetRowContextMenuAction(tree);
+            var method = action.GetType().GetMethod("DuplicateSelectedRows", BindingFlags.Instance | BindingFlags.Public);
+            method.Invoke(action, new object[] { selection });
         }
 
         private static void InvokeDrawCellWithGuard(
@@ -581,6 +758,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             var field = typeof(SheetTreeView<RowData>).GetField(
                 "_cellDrawer",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            return field.GetValue(tree);
+        }
+
+        private static object GetRowContextMenuAction(SheetTreeView<RowData> tree)
+        {
+            var field = typeof(SheetTreeView<RowData>).GetField(
+                "_rowContextMenuActions",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             return field.GetValue(tree);
         }

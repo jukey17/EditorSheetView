@@ -142,6 +142,9 @@ namespace EditorSheetViewExamples.Editor
                     return;
                 }
 
+                EditorGUILayout.HelpBox(
+                    "行選択時に Ctrl/Cmd+C でCopy、Ctrl/Cmd+V でPaste できます。",
+                    MessageType.None);
                 _treeView.DrawExpand();
                 DrawRowButtons();
             }
@@ -195,7 +198,9 @@ namespace EditorSheetViewExamples.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 var selectionCount = _treeView.GetSelectionArray().Length;
+                var canPaste = _treeView.CanPasteRowsFromClipboard();
                 var removeLabel = $"Remove Selected ({selectionCount})";
+                var copyLabel = $"Copy Selected ({selectionCount})";
 
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
@@ -205,9 +210,23 @@ namespace EditorSheetViewExamples.Editor
 
                 using (new EditorGUI.DisabledScope(selectionCount == 0))
                 {
+                    // NOTE: Copyは行選択を必須にして誤操作を防ぎます。
+                    if (GUILayout.Button(copyLabel, GUILayout.MinWidth(ButtonWidth)))
+                    {
+                        _treeView.CopySelectedRowsToClipboard();
+                    }
+
                     if (GUILayout.Button(removeLabel, GUILayout.MinWidth(ButtonWidth)))
                     {
                         _treeView.RemoveSelectedRows();
+                    }
+                }
+
+                using (new EditorGUI.DisabledScope(!canPaste))
+                {
+                    if (GUILayout.Button("Paste", GUILayout.Width(ButtonWidth)))
+                    {
+                        _treeView.PasteRowsFromClipboard();
                     }
                 }
 
