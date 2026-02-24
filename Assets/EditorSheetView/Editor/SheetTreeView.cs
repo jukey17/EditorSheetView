@@ -109,6 +109,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         private readonly SheetRowContextMenuActions<TRowData> _rowContextMenuActions;
         private readonly SheetContextMenuController<TRowData> _contextMenuController;
         private readonly SheetCommandEventController _commandEventController;
+        private readonly Dictionary<int, RowItem> _rowItemCache = new();
+        // NOTE: BuildRootのたびにHashSetを生成しないように使い回し、再描画時の割り当てを抑制します。
+        private readonly HashSet<int> _activeRowItemIds = new();
+        // NOTE: Dictionaryを列挙しながら削除できないため退避先として使い回し、呼び出しごとのList生成を避けます。
+        private readonly List<int> _rowItemIdsToRemove = new();
         private Func<TRowData, string, bool> _searchFilter;
         private Func<TRowData, string> _searchTextProvider;
 
@@ -423,6 +428,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
             // NOTE: 行IDからインデックスを引けるように辞書を更新します。
             _rowStore.BuildIdLookup();
+            _activeRowItemIds.Clear();
 
             var rows = _rowStore.Entries;
             var items = new List<TreeViewItem<int>>(rows.Count);
@@ -435,6 +441,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     continue;
                 }
 
+                _activeRowItemIds.Add(rowId);
                 var row = rows[i].Data;
                 var searchText = GetSearchText(row);
                 if (!string.IsNullOrEmpty(searchString))
@@ -453,9 +460,22 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                     }
                 }
 
-                items.Add(new RowItem(row, searchText) { id = rowId, depth = 0 });
+                if (!_rowItemCache.TryGetValue(rowId, out var item))
+                {
+                    item = new RowItem(row, searchText);
+                    _rowItemCache[rowId] = item;
+                }
+                else
+                {
+                    item.Update(row, searchText);
+                }
+
+                item.id = rowId;
+                item.depth = 0;
+                items.Add(item);
             }
 
+            CleanupUnusedRowItems();
             SetupParentsAndChildrenFromDepths(root, items);
             return root;
         }
@@ -533,6 +553,25 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             return content.text;
         }
 
+        private void CleanupUnusedRowItems()
+        {
+            _rowItemIdsToRemove.Clear();
+            foreach (var rowItemPair in _rowItemCache)
+            {
+                if (_activeRowItemIds.Contains(rowItemPair.Key))
+                {
+                    continue;
+                }
+
+                _rowItemIdsToRemove.Add(rowItemPair.Key);
+            }
+
+            for (var i = 0; i < _rowItemIdsToRemove.Count; i++)
+            {
+                _rowItemCache.Remove(_rowItemIdsToRemove[i]);
+            }
+        }
+
         private static TreeViewState<int> RequireTreeViewState(ISheetTreeViewState treeViewState)
         {
             if (treeViewState == null)
@@ -565,12 +604,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
         private sealed class RowItem : TreeViewItem<int>
         {
-            public TRowData Data { get; }
+            public TRowData Data { get; private set; }
 
             public RowItem(TRowData data, string displayName)
             {
+                Update(data, displayName);
+            }
+
+            public void Update(TRowData data, string updateDisplayName)
+            {
                 Data = data;
-                this.displayName = displayName ?? string.Empty;
+                displayName = updateDisplayName ?? string.Empty;
             }
         }
     }

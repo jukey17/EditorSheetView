@@ -453,6 +453,30 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             Assert.That(callCount, Is.EqualTo(1));
         }
 
+        [Test]
+        public void BuildRoot_ReusesRowItem_WhenRowIdIsSame()
+        {
+            // Arrange: 準備します。
+            var tree = CreateTreeView();
+            tree.AddRow(new RowData { Id = 1, Name = "before" });
+            var rowId = tree.GetRowIdArray()[0];
+
+            var firstRoot = BuildRoot(tree);
+            var firstItem = firstRoot.children[0];
+
+            tree.SetRows(
+                new List<RowData> { new RowData { Id = 1, Name = "after" } },
+                new List<int> { rowId });
+
+            // Act: 実行します。
+            var secondRoot = BuildRoot(tree);
+            var secondItem = secondRoot.children[0];
+
+            // Assert: 検証します。
+            Assert.That(secondItem, Is.SameAs(firstItem));
+            Assert.That(secondItem.displayName, Is.EqualTo("after"));
+        }
+
         private static SheetTreeView<RowData> CreateTreeView(ISheetUndoHandler undoHandler = null)
         {
             var factory = CreateFactory();
