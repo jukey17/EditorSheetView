@@ -39,6 +39,11 @@
 
 ## 実装例
 
+### 状態保存先の選択
+
+- 既定: `EditorPrefs`（`SheetViewState` / `ComposedSheetView` の保存先未指定時）
+- セッション限定: `SessionStateSheetViewStateStorage` を渡して保存先を切り替えできます
+
 ### 最小導線 (`ComposedSheetView`)
 
 - 実装例: `Assets/EditorSheetViewExamples/Scripts/Editor/ExampleEditorWindow.cs`
@@ -49,3 +54,5 @@
 - 実装例: `Assets/EditorSheetViewExamples/Scripts/Editor/ExampleAdvancedEditorWindow.cs`
 - メニュー: `Window/EditorSheetViewExamples/Example Advanced Editor Window`
 - 内容: `ISheetColumnFactory` をラップしてヘッダ名を拡張し、`SheetTreeView` を直接構成します
+- 内容: `SessionStateSheetViewStateStorage` を指定してセッション単位の表示状態保存を示します
+- 内容: 行単位の Copy/Paste（コンテキストメニュー、`Ctrl/Cmd+C` / `Ctrl/Cmd+V`）を利用します
