@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
@@ -93,7 +93,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var store = new SheetRowStore<RowData>();
-            store.AddRangeRows(new[]
+            store.AddRangeRowData(new[]
             {
                 new RowData { Id = 1, Name = "one" },
                 new RowData { Id = 2, Name = "two" },
@@ -110,11 +110,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
 
             // Assert: 検証します。
             Assert.That(store.RowCount, Is.EqualTo(5));
-            Assert.That(store.GetRow(0).Id, Is.EqualTo(1));
-            Assert.That(store.GetRow(1).Id, Is.EqualTo(1));
-            Assert.That(store.GetRow(2).Id, Is.EqualTo(2));
-            Assert.That(store.GetRow(3).Id, Is.EqualTo(3));
-            Assert.That(store.GetRow(4).Id, Is.EqualTo(3));
+            Assert.That(store.GetRowData(0).Id, Is.EqualTo(1));
+            Assert.That(store.GetRowData(1).Id, Is.EqualTo(1));
+            Assert.That(store.GetRowData(2).Id, Is.EqualTo(2));
+            Assert.That(store.GetRowData(3).Id, Is.EqualTo(3));
+            Assert.That(store.GetRowData(4).Id, Is.EqualTo(3));
             Assert.That(cloner.CalledCount, Is.EqualTo(2));
             Assert.That(testActions.ReloadCount, Is.EqualTo(1));
             Assert.That(undoHandler.RecordCount, Is.EqualTo(1));
@@ -129,7 +129,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             try
             {
                 var store = new SheetRowStore<RowData>();
-                store.AddRangeRows(new[]
+                store.AddRangeRowData(new[]
                 {
                     new RowData { Id = 1, Name = "one" },
                     new RowData { Id = 2, Name = "two" }
@@ -148,7 +148,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 Assert.That(copied, Is.EqualTo(1));
                 Assert.That(pasted, Is.EqualTo(1));
                 Assert.That(store.RowCount, Is.EqualTo(3));
-                Assert.That(store.GetRow(2).Id, Is.EqualTo(1));
+                Assert.That(store.GetRowData(2).Id, Is.EqualTo(1));
                 Assert.That(testActions.ReloadCount, Is.EqualTo(1));
                 Assert.That(testActions.Selection, Is.Not.Null);
                 Assert.That(testActions.Selection.Count, Is.EqualTo(1));
@@ -171,3 +171,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
     }
 }
+

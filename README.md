@@ -11,7 +11,7 @@
 内部で `SheetCellEditorFactory` と `SheetColumnFactory` を生成し、依存の組み立てを隠蔽します。
 
 - 想定用途: 既定の列生成/セル編集で十分なケース
-- 特徴: 初期化の手数が少なく、`LoadState` / `Draw` / `AddRangeRows` などの公開 API だけで運用できます
+- 特徴: 初期化の手数が少なく、`LoadState` / `Draw` / `AddRangeRowData` などの公開 API だけで運用できます
 - 制約: `ISheetColumnFactory` / `ISheetCellEditorFactory` の差し替えは公開しません
 
 ### 拡張導線: `SheetTreeView<TRowData>` 直接利用
@@ -31,6 +31,11 @@
 | 列ヘッダや列生成ルールを差し替えたい | `SheetTreeView` |
 | 初期化手順や依存注入を明示的に管理したい | `SheetTreeView` |
 | 既定の操作体験をそのまま使いたい | `ComposedSheetView` |
+
+## 行表記統一ルール
+
+- `RowData`: 行のデータ本体を表す識別子に使用します（例: `TRowData` / `rowData` / `AddRowData` / `GetRowData`）。
+- `Row`: TreeView 上の行概念を表す識別子に使用します（例: `RowCount` / `RowItem` / `RowId` / `RemoveSelectedRows`）。
 
 ## 実装例
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Jukey17Games.Utilities.EditorSheetView.Editor;
@@ -71,7 +71,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var store = new SheetRowStore<RowData>();
-            store.AddRow(new RowData { Id = 1 });
+            store.AddRowData(new RowData { Id = 1 });
             var actions = new TestActions();
             var rowContextActions = new SheetRowContextMenuActions<RowData>(
                 new TestRowContextActions(),
@@ -85,3 +85,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
     }
 }
+

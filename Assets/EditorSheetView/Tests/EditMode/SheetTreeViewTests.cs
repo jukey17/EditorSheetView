@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
@@ -146,9 +146,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var tree = CreateTreeView();
 
             // Act: 実行します。
-            tree.AddRow(new RowData { Id = 1, Name = "one" });
-            tree.AddRow(new RowData { Id = 2, Name = "two" });
-            tree.RemoveRow(tree.GetRow(0));
+            tree.AddRowData(new RowData { Id = 1, Name = "one" });
+            tree.AddRowData(new RowData { Id = 2, Name = "two" });
+            tree.RemoveRowData(tree.GetRowData(0));
             tree.ClearRows();
 
             // Assert: 検証します。
@@ -160,7 +160,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRangeRows(new[]
+            tree.AddRangeRowData(new[]
             {
                 new RowData { Id = 10, Name = "one" },
                 new RowData { Id = 20, Name = "two" },
@@ -175,8 +175,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             // Assert: 検証します。
             Assert.That(removed, Is.EqualTo(1));
             Assert.That(tree.RowCount, Is.EqualTo(2));
-            Assert.That(tree.GetRow(0).Id, Is.EqualTo(10));
-            Assert.That(tree.GetRow(1).Id, Is.EqualTo(30));
+            Assert.That(tree.GetRowData(0).Id, Is.EqualTo(10));
+            Assert.That(tree.GetRowData(1).Id, Is.EqualTo(30));
             Assert.That(tree.GetSelectionArray(), Is.Empty);
         }
 
@@ -185,7 +185,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRangeRows(new[]
+            tree.AddRangeRowData(new[]
             {
                 new RowData { Id = 1, Name = "alpha" },
                 new RowData { Id = 2, Name = "beta" }
@@ -205,7 +205,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRangeRows(new[]
+            tree.AddRangeRowData(new[]
             {
                 new RowData { Id = 1, Name = "alpha" },
                 new RowData { Id = 2, Name = "beta" }
@@ -225,7 +225,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRangeRows(new[]
+            tree.AddRangeRowData(new[]
             {
                 new RowData { Id = 2, Name = "two" },
                 new RowData { Id = 1, Name = "one" }
@@ -237,8 +237,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             ApplyViewStateIfDirty(tree);
 
             // Assert: 検証します。
-            Assert.That(tree.GetRow(0).Id, Is.EqualTo(1));
-            Assert.That(tree.GetRow(1).Id, Is.EqualTo(2));
+            Assert.That(tree.GetRowData(0).Id, Is.EqualTo(1));
+            Assert.That(tree.GetRowData(1).Id, Is.EqualTo(2));
         }
 
         [Test]
@@ -246,7 +246,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRangeRows(new[]
+            tree.AddRangeRowData(new[]
             {
                 new RowData { Id = 1, Name = "one" },
                 new RowData { Id = 2, Name = "two" }
@@ -274,7 +274,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var rowIds = new List<int> { 100, 200 };
 
             // Act: 実行します。
-            tree.SetRows(rows, rowIds);
+            tree.SetRowDataList(rows, rowIds);
             var actual = tree.GetRowIdArray();
 
             // Assert: 検証します。
@@ -290,7 +290,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             try
             {
                 var tree = CreateTreeView(undoHandler: undoHandler);
-                tree.SetRows(new List<RowData>
+                tree.SetRowDataList(new List<RowData>
                 {
                     new RowData { Id = 1, Name = "one" },
                     new RowData { Id = 2, Name = "two" }
@@ -458,13 +458,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var tree = CreateTreeView();
-            tree.AddRow(new RowData { Id = 1, Name = "before" });
+            tree.AddRowData(new RowData { Id = 1, Name = "before" });
             var rowId = tree.GetRowIdArray()[0];
 
             var firstRoot = BuildRoot(tree);
             var firstItem = firstRoot.children[0];
 
-            tree.SetRows(
+            tree.SetRowDataList(
                 new List<RowData> { new RowData { Id = 1, Name = "after" } },
                 new List<int> { rowId });
 
@@ -530,3 +530,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
     }
 }
+

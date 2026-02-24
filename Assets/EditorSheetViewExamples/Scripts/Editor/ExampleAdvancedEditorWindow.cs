@@ -152,9 +152,9 @@ namespace EditorSheetViewExamples.Editor
 
         void ISheetRemoveRowHandler.OnRemove(object rowData)
         {
-            if (rowData is ExampleData row)
+            if (rowData is ExampleData rowDataValue)
             {
-                _treeView?.RemoveRow(row);
+                _treeView?.RemoveRowData(rowDataValue);
             }
         }
 
@@ -205,7 +205,7 @@ namespace EditorSheetViewExamples.Editor
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
                 {
-                    _treeView.AddRow(CreateDefault());
+                    _treeView.AddRowData(CreateDefault());
                 }
 
                 using (new EditorGUI.DisabledScope(selectionCount == 0))
@@ -274,7 +274,7 @@ namespace EditorSheetViewExamples.Editor
             var dataList = ExampleDataList.FromJson(json);
 
             _treeView.ClearRows(false);
-            _treeView.AddRangeRows(dataList?.Rows ?? Array.Empty<ExampleData>());
+            _treeView.AddRangeRowData(dataList?.Rows ?? Array.Empty<ExampleData>());
             _treeView.searchString = _searchString;
         }
 
@@ -283,16 +283,16 @@ namespace EditorSheetViewExamples.Editor
             _sheetViewState?.Save();
         }
 
-        private static string BuildSearchText(ExampleData row)
+        private static string BuildSearchText(ExampleData rowData)
         {
-            return row == null
+            return rowData == null
                 ? string.Empty
-                : $"{row.ID} {row.Key ?? string.Empty} {row.IntValue} {row.EnumValue}";
+                : $"{rowData.ID} {rowData.Key ?? string.Empty} {rowData.IntValue} {rowData.EnumValue}";
         }
 
-        private static bool FilterRows(ExampleData row, string search)
+        private static bool FilterRows(ExampleData rowData, string search)
         {
-            if (row == null)
+            if (rowData == null)
             {
                 return false;
             }
@@ -303,8 +303,8 @@ namespace EditorSheetViewExamples.Editor
             }
 
             // NOTE: 例では Key と ID のみを検索対象にして拡張可能性を示します。
-            return (row.Key?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-                   || row.ID.ToString().Contains(search, StringComparison.OrdinalIgnoreCase);
+            return (rowData.Key?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+                   || rowData.ID.ToString().Contains(search, StringComparison.OrdinalIgnoreCase);
         }
 
         private sealed class PrefixedHeaderColumnFactory : ISheetColumnFactory
@@ -348,3 +348,4 @@ namespace EditorSheetViewExamples.Editor
         }
     }
 }
+

@@ -105,9 +105,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
             try
             {
                 var snapshot = snapshots[index];
-                var rows = _serializer.Deserialize(snapshot.rowsSnapshot) ?? new List<TRowData>();
+                var rowDataList = _serializer.Deserialize(snapshot.rowDataSnapshot) ?? new List<TRowData>();
                 var state = new SheetUndoState<TRowData>(
-                    rows,
+                    rowDataList,
                     snapshot.rowIds ?? Array.Empty<int>(),
                     snapshot.searchString ?? string.Empty,
                     snapshot.sortedColumnIndex,
@@ -129,14 +129,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
                 return null;
             }
 
-            var rowsSnapshot = _serializer.Serialize(state.Rows ?? new List<TRowData>());
+            var rowDataSnapshot = _serializer.Serialize(state.RowDataList ?? new List<TRowData>());
             var rowIds = CopyIds(state.RowIds);
             var search = state.SearchString ?? string.Empty;
             var selection = CopyIds(state.Selection);
 
             return new SheetUndoSnapshot
             {
-                rowsSnapshot = rowsSnapshot,
+                rowDataSnapshot = rowDataSnapshot,
                 rowIds = rowIds,
                 searchString = search,
                 sortedColumnIndex = state.SortedColumnIndex,

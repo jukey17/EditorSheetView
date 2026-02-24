@@ -84,16 +84,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         public void SheetFieldColumn_DrawCell_UpdatesValueAndUndo()
         {
             // Arrange: 準備します。
-            var row = new RowData { Number = 1 };
+            var rowData = new RowData { Number = 1 };
             var field = typeof(RowData).GetField(nameof(RowData.Number), BindingFlags.Instance | BindingFlags.Public);
             var undo = new FakeUndoHandler();
             var column = new SheetFieldColumn(field, new FakeCellEditor(5), undo);
 
             // Act: 実行します。
-            column.DrawCell(new Rect(), row);
+            column.DrawCell(new Rect(), rowData);
 
             // Assert: 検証します。
-            Assert.That(row.Number, Is.EqualTo(5));
+            Assert.That(rowData.Number, Is.EqualTo(5));
             Assert.That(undo.RecordCount, Is.EqualTo(1));
             Assert.That(undo.SnapshotCount, Is.EqualTo(1));
         }
@@ -105,16 +105,16 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         public void SheetPropertyColumn_DrawCell_UpdatesValueAndUndo()
         {
             // Arrange: 準備します。
-            var row = new RowData { Prop = 3 };
+            var rowData = new RowData { Prop = 3 };
             var property = typeof(RowData).GetProperty(nameof(RowData.Prop), BindingFlags.Instance | BindingFlags.Public);
             var undo = new FakeUndoHandler();
             var column = new SheetPropertyColumn(property, new FakeCellEditor(9), undo);
 
             // Act: 実行します。
-            column.DrawCell(new Rect(), row);
+            column.DrawCell(new Rect(), rowData);
 
             // Assert: 検証します。
-            Assert.That(row.Prop, Is.EqualTo(9));
+            Assert.That(rowData.Prop, Is.EqualTo(9));
             Assert.That(undo.RecordCount, Is.EqualTo(1));
             Assert.That(undo.SnapshotCount, Is.EqualTo(1));
         }
@@ -145,17 +145,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         public void SheetFieldColumn_DrawCell_ReadOnly_DoesNotUpdateValue()
         {
             // Arrange: 準備します。
-            var row = new ReadOnlyRowData { Number = 1 };
+            var rowData = new ReadOnlyRowData { Number = 1 };
             var field = typeof(ReadOnlyRowData).GetField(nameof(ReadOnlyRowData.Number),
                 BindingFlags.Instance | BindingFlags.Public);
             var undo = new FakeUndoHandler();
             var column = new SheetFieldColumn(field, new FakeCellEditor(5), undo);
 
             // Act: 実行します。
-            column.DrawCell(new Rect(), row);
+            column.DrawCell(new Rect(), rowData);
 
             // Assert: 検証します。
-            Assert.That(row.Number, Is.EqualTo(1));
+            Assert.That(rowData.Number, Is.EqualTo(1));
             Assert.That(undo.RecordCount, Is.EqualTo(0));
             Assert.That(undo.SnapshotCount, Is.EqualTo(0));
         }
@@ -167,17 +167,17 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         public void SheetPropertyColumn_DrawCell_NoSetter_DoesNotUpdateValue()
         {
             // Arrange: 準備します。
-            var row = new ReadOnlyPropertyRowData(2);
+            var rowData = new ReadOnlyPropertyRowData(2);
             var property = typeof(ReadOnlyPropertyRowData).GetProperty(nameof(ReadOnlyPropertyRowData.Number),
                 BindingFlags.Instance | BindingFlags.Public);
             var undo = new FakeUndoHandler();
             var column = new SheetPropertyColumn(property, new FakeCellEditor(7), undo);
 
             // Act: 実行します。
-            column.DrawCell(new Rect(), row);
+            column.DrawCell(new Rect(), rowData);
 
             // Assert: 検証します。
-            Assert.That(row.Number, Is.EqualTo(2));
+            Assert.That(rowData.Number, Is.EqualTo(2));
             Assert.That(undo.RecordCount, Is.EqualTo(0));
             Assert.That(undo.SnapshotCount, Is.EqualTo(0));
         }

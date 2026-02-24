@@ -11,7 +11,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// <summary>
         /// 行データ一覧を取得します。
         /// </summary>
-        public List<TRowData> Rows { get; }
+        public List<TRowData> RowDataList { get; }
         /// <summary>
         /// 行ID配列を取得します。
         /// </summary>
@@ -36,21 +36,21 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// <summary>
         /// Undo状態を初期化します。
         /// </summary>
-        /// <param name="rows">行データ一覧です。</param>
+        /// <param name="rowDataList">行データ一覧です。</param>
         /// <param name="rowIds">行ID配列です。</param>
         /// <param name="searchString">検索文字列です。</param>
         /// <param name="sortedColumnIndex">ソート対象列インデックスです。</param>
         /// <param name="sortAscending">昇順ソートかどうかです。</param>
         /// <param name="selection">選択中の行ID配列です。</param>
         public SheetUndoState(
-            List<TRowData> rows,
+            List<TRowData> rowDataList,
             int[] rowIds,
             string searchString,
             int sortedColumnIndex,
             bool sortAscending,
             int[] selection)
         {
-            Rows = rows ?? new List<TRowData>();
+            RowDataList = rowDataList ?? new List<TRowData>();
             RowIds = rowIds ?? Array.Empty<int>();
             SearchString = searchString ?? string.Empty;
             SortedColumnIndex = sortedColumnIndex;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -94,7 +94,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var actions = new TestActions();
             var header = CreateHeader();
             var rowStore = new SheetRowStore<RowData>();
-            rowStore.AddRangeRows(new[] { new RowData { Id = 2 }, new RowData { Id = 1 } });
+            rowStore.AddRangeRowData(new[] { new RowData { Id = 2 }, new RowData { Id = 1 } });
             var undoHandler = new FakeUndoHandler();
             var controller = new SheetSortStateController<RowData>(
                 actions,
@@ -108,7 +108,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             controller.OnSortingChanged(header);
 
             // Assert: 検証します。
-            Assert.That(rowStore.GetRow(0).Id, Is.EqualTo(1));
+            Assert.That(rowStore.GetRowData(0).Id, Is.EqualTo(1));
             Assert.That(undoHandler.RecordCount, Is.EqualTo(1));
             Assert.That(undoHandler.SnapshotCount, Is.EqualTo(1));
             Assert.That(actions.ReloadCount, Is.EqualTo(1));
@@ -121,7 +121,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var actions = new TestActions();
             var header = CreateHeader();
             var rowStore = new SheetRowStore<RowData>();
-            rowStore.AddRangeRows(new[] { new RowData { Id = 3 }, new RowData { Id = 1 } });
+            rowStore.AddRangeRowData(new[] { new RowData { Id = 3 }, new RowData { Id = 1 } });
             var undoHandler = new FakeUndoHandler();
             var controller = new SheetSortStateController<RowData>(
                 actions,
@@ -136,7 +136,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             controller.ApplyViewStateIfDirty();
 
             // Assert: 検証します。
-            Assert.That(rowStore.GetRow(0).Id, Is.EqualTo(1));
+            Assert.That(rowStore.GetRowData(0).Id, Is.EqualTo(1));
             Assert.That(actions.ReloadCount, Is.EqualTo(1));
             Assert.That(actions.UpdateSelectionCount, Is.EqualTo(1));
             Assert.That(undoHandler.RecordCount, Is.EqualTo(0));
@@ -179,3 +179,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
     }
 }
+

@@ -103,13 +103,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
         /// <summary>
         /// 行データを複数件追加します。
         /// </summary>
-        /// <param name="rows">追加する行データ列挙です。</param>
+        /// <param name="rowDataCollection">追加する行データ列挙です。</param>
         /// <param name="reload">追加後に再読み込みするかどうかです。</param>
-        public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
+        public void AddRangeRowData(IEnumerable<TRowData> rowDataCollection, bool reload = true)
         {
             ThrowIfDisposed();
             EnsureTreeView();
-            _treeView.AddRangeRows(rows, reload);
+            _treeView.AddRangeRowData(rowDataCollection, reload);
         }
 
         /// <summary>
@@ -239,7 +239,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
 
                         if (GUILayout.Button("Add", GUILayout.Width(ButtonWidth)))
                         {
-                            _treeView.AddRow(_rowDataFactory.CreateDefault());
+                            _treeView.AddRowData(_rowDataFactory.CreateDefault());
                         }
 
                         using (new EditorGUI.DisabledScope(selectionCount == 0))
@@ -306,13 +306,13 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
             _undoHandler.CaptureSnapshot();
         }
 
-        void ISheetRemoveRowHandler.OnRemove(object removeRowData)
+        void ISheetRemoveRowHandler.OnRemove(object rowData)
         {
             ThrowIfDisposed();
 
-            if (removeRowData is TRowData rowData)
+            if (rowData is TRowData typedRowData)
             {
-                _treeView?.RemoveRow(rowData);
+                _treeView?.RemoveRowData(typedRowData);
             }
         }
 
@@ -386,7 +386,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
                 }
 
                 var rowIdList = state.RowIds.Length > 0 ? new List<int>(state.RowIds) : null;
-                treeView.SetRows(state.Rows, rowIdList, false);
+                treeView.SetRowDataList(state.RowDataList, rowIdList, false);
                 _owner.SetSearchString(state.SearchString);
                 treeView.SetSortState(state.SortedColumnIndex, state.SortAscending);
                 treeView.Reload();
@@ -396,3 +396,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Standard
         }
     }
 }
+

@@ -62,9 +62,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// </summary>
         /// <param name="index">行インデックスです。</param>
         /// <returns>行データを返却します。</returns>
-        public TRowData GetRow(int index)
+        public TRowData GetRowData(int index)
         {
-            return _rowStore.GetRow(index);
+            return _rowStore.GetRowData(index);
         }
 
         /// <summary>
@@ -168,12 +168,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// 行データを1件追加します。
         /// </summary>
-        /// <param name="row">追加する行データです。</param>
+        /// <param name="rowData">追加する行データです。</param>
         /// <param name="reload">追加後に再読み込みするかどうかです。</param>
-        public void AddRow(TRowData row, bool reload = true)
+        public void AddRowData(TRowData rowData, bool reload = true)
         {
             _undoHandler?.Record("Add Row");
-            _rowStore.AddRow(row);
+            _rowStore.AddRowData(rowData);
             if (reload)
             {
                 Reload();
@@ -185,12 +185,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// 行データを複数件追加します。
         /// </summary>
-        /// <param name="rows">追加する行データ列挙です。</param>
+        /// <param name="rowDataCollection">追加する行データ列挙です。</param>
         /// <param name="reload">追加後に再読み込みするかどうかです。</param>
-        public void AddRangeRows(IEnumerable<TRowData> rows, bool reload = true)
+        public void AddRangeRowData(IEnumerable<TRowData> rowDataCollection, bool reload = true)
         {
             _undoHandler?.Record("Add Rows");
-            _rowStore.AddRangeRows(rows);
+            _rowStore.AddRangeRowData(rowDataCollection);
 
             if (reload)
             {
@@ -203,12 +203,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// 指定行データを削除します。
         /// </summary>
-        /// <param name="row">削除する行データです。</param>
+        /// <param name="rowData">削除する行データです。</param>
         /// <param name="reload">削除後に再読み込みするかどうかです。</param>
-        public void RemoveRow(TRowData row, bool reload = true)
+        public void RemoveRowData(TRowData rowData, bool reload = true)
         {
             _undoHandler?.Record("Remove Row");
-            _rowStore.RemoveRow(row);
+            _rowStore.RemoveRowData(rowData);
 
             if (reload)
             {
@@ -324,11 +324,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// 行データを置き換えます。
         /// </summary>
-        /// <param name="rows">置き換える行データ一覧です。</param>
+        /// <param name="rowDataList">置き換える行データ一覧です。</param>
         /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
-        public void SetRows(List<TRowData> rows, bool reload = true)
+        public void SetRowDataList(List<TRowData> rowDataList, bool reload = true)
         {
-            _rowStore.SetRows(rows);
+            _rowStore.SetRowDataList(rowDataList);
 
             if (reload)
             {
@@ -394,12 +394,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         /// <summary>
         /// 行データと行IDを指定して置き換えます。
         /// </summary>
-        /// <param name="rows">置き換える行データ一覧です。</param>
+        /// <param name="rowDataList">置き換える行データ一覧です。</param>
         /// <param name="rowIds">行ID一覧です。</param>
         /// <param name="reload">置き換え後に再読み込みするかどうかです。</param>
-        public void SetRows(List<TRowData> rows, List<int> rowIds, bool reload = true)
+        public void SetRowDataList(List<TRowData> rowDataList, List<int> rowIds, bool reload = true)
         {
-            _rowStore.SetRows(rows, rowIds);
+            _rowStore.SetRowDataList(rowDataList, rowIds);
 
             if (reload)
             {
@@ -430,11 +430,11 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             _rowStore.BuildIdLookup();
             _activeRowItemIds.Clear();
 
-            var rows = _rowStore.Entries;
-            var items = new List<TreeViewItem<int>>(rows.Count);
-            for (var i = 0; i < rows.Count; i++)
+            var rowEntries = _rowStore.Entries;
+            var items = new List<TreeViewItem<int>>(rowEntries.Count);
+            for (var i = 0; i < rowEntries.Count; i++)
             {
-                var rowId = rows[i].Id;
+                var rowId = rowEntries[i].Id;
                 if (!_rowStore.TryGetPrimaryIndex(rowId, out var primaryIndex) || primaryIndex != i)
                 {
                     // NOTE: 重複IDの2件目以降は表示対象外とします。
@@ -442,14 +442,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
                 }
 
                 _activeRowItemIds.Add(rowId);
-                var row = rows[i].Data;
-                var searchText = GetSearchText(row);
+                var rowData = rowEntries[i].Data;
+                var searchText = GetSearchText(rowData);
                 if (!string.IsNullOrEmpty(searchString))
                 {
                     if (_searchFilter != null)
                     {
                         // NOTE: 既定検索より優先するフィルタを適用します。
-                        if (!_searchFilter(row, searchString))
+                        if (!_searchFilter(rowData, searchString))
                         {
                             continue;
                         }
@@ -462,12 +462,12 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
 
                 if (!_rowItemCache.TryGetValue(rowId, out var item))
                 {
-                    item = new RowItem(row, searchText);
+                    item = new RowItem(rowData, searchText);
                     _rowItemCache[rowId] = item;
                 }
                 else
                 {
-                    item.Update(row, searchText);
+                    item.Update(rowData, searchText);
                 }
 
                 item.id = rowId;
@@ -525,14 +525,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
             VisibleColumnsChanged?.Invoke();
         }
 
-        private string GetSearchText(TRowData row)
+        private string GetSearchText(TRowData rowData)
         {
             if (_searchTextProvider != null)
             {
-                return _searchTextProvider(row) ?? string.Empty;
+                return _searchTextProvider(rowData) ?? string.Empty;
             }
 
-            return row?.ToString() ?? string.Empty;
+            return rowData?.ToString() ?? string.Empty;
         }
 
         private string GetColumnName(int columnIndex)
@@ -619,3 +619,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor
         }
     }
 }
+

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
@@ -54,7 +54,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
             {
                 // Act: 実行します。
                 view.LoadState();
-                view.AddRangeRows(new[]
+                view.AddRangeRowData(new[]
                 {
                     new RowData { Id = 10 },
                     new RowData { Id = 20 }
@@ -83,7 +83,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
             try
             {
                 view.LoadState();
-                view.AddRangeRows(new[]
+                view.AddRangeRowData(new[]
                 {
                     new RowData { Id = 2 },
                     new RowData { Id = 1 }
@@ -94,7 +94,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
                 ReflectionTestHelper.InvokeMethod(treeView, "OnSortingChanged", header);
                 view.SaveState();
 
-                treeView.SetRows(new List<RowData>
+                treeView.SetRowDataList(new List<RowData>
                 {
                     new RowData { Id = 2 },
                     new RowData { Id = 1 }
@@ -105,8 +105,8 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
                 ApplyViewStateIfDirty(treeView);
 
                 // Assert: 検証します。
-                Assert.That(treeView.GetRow(0).Id, Is.EqualTo(1));
-                Assert.That(treeView.GetRow(1).Id, Is.EqualTo(2));
+                Assert.That(treeView.GetRowData(0).Id, Is.EqualTo(1));
+                Assert.That(treeView.GetRowData(1).Id, Is.EqualTo(2));
             }
             finally
             {
@@ -159,7 +159,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
                 Assert.Throws<ObjectDisposedException>(() => view.LoadState());
                 Assert.Throws<ObjectDisposedException>(() => { _ = view.RowCount; });
                 Assert.Throws<ObjectDisposedException>(() => view.ToArray());
-                Assert.Throws<ObjectDisposedException>(() => view.AddRangeRows(new[] { new RowData { Id = 1 } }));
+                Assert.Throws<ObjectDisposedException>(() => view.AddRangeRowData(new[] { new RowData { Id = 1 } }));
                 Assert.Throws<ObjectDisposedException>(() => view.ClearRows());
                 Assert.Throws<ObjectDisposedException>(() => view.SetSearchFilter((_, _) => true));
                 Assert.Throws<ObjectDisposedException>(() => view.SetSearchTextProvider(_ => string.Empty));
@@ -204,3 +204,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
         }
     }
 }
+

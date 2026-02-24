@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using Jukey17Games.Utilities.EditorSheetView.Editor.Internal;
@@ -47,7 +47,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var rowIds = new List<int> { 10, 20 };
 
             // Act: 実行します。
-            store.SetRows(rows, rowIds);
+            store.SetRowDataList(rows, rowIds);
             var actual = store.GetRowIdArray();
 
             // Assert: 検証します。
@@ -64,7 +64,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var rows = new List<RowData> { new RowData { Id = 1 }, new RowData { Id = 2 } };
 
             // Act: 実行します。
-            store.SetRows(rows, new List<int> { 999 });
+            store.SetRowDataList(rows, new List<int> { 999 });
 
             // Assert: 検証します。
             Assert.That(store.GetRowIdArray(), Has.Length.EqualTo(2));
@@ -79,7 +79,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
             var logger = new Logger(logHandler) { logEnabled = true };
             var store = new SheetRowStore<RowData>(logger);
             var rows = new List<RowData> { new RowData { Id = 1 }, new RowData { Id = 2 } };
-            store.SetRows(rows, new List<int> { 5, 5 });
+            store.SetRowDataList(rows, new List<int> { 5, 5 });
 
             // Act: 実行します。
             store.BuildIdLookup();
@@ -93,7 +93,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         {
             // Arrange: 準備します。
             var store = new SheetRowStore<RowData>();
-            store.AddRangeRows(new[] { new RowData { Id = 1 }, new RowData { Id = 2 }, new RowData { Id = 3 } });
+            store.AddRangeRowData(new[] { new RowData { Id = 1 }, new RowData { Id = 2 }, new RowData { Id = 3 } });
             var ids = store.GetRowIdArray();
 
             // Act: 実行します。
@@ -104,3 +104,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
         }
     }
 }
+

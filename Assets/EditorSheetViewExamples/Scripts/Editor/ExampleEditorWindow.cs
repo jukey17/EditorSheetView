@@ -72,10 +72,10 @@ namespace EditorSheetViewExamples.Editor
                 curve);
         }
 
-        private string SearchTextProvider(ExampleData row)
+        private string SearchTextProvider(ExampleData rowData)
         {
-            return $"{row.ID} {row.Key ?? string.Empty} {row.EnumValue} {row.EnumFlagsValue} " +
-                   $"{row.IntValue} {row.FloatValue} {row.DoubleValue}";
+            return $"{rowData.ID} {rowData.Key ?? string.Empty} {rowData.EnumValue} {rowData.EnumFlagsValue} " +
+                   $"{rowData.IntValue} {rowData.FloatValue} {rowData.DoubleValue}";
         }
 
         private void Save()
@@ -97,7 +97,7 @@ namespace EditorSheetViewExamples.Editor
             var json = File.ReadAllText(_path);
             var dataList = ExampleDataList.FromJson(json);
             _sheetView.ClearRows(false);
-            _sheetView.AddRangeRows(dataList.Rows);
+            _sheetView.AddRangeRowData(dataList.Rows);
             AssetDatabase.Refresh();
         }
 
@@ -155,4 +155,5 @@ namespace EditorSheetViewExamples.Editor
         }
     }
 }
+
 

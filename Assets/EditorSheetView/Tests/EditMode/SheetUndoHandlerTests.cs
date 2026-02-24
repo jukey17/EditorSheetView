@@ -102,7 +102,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 Assert.That(buffer.Head, Is.EqualTo(0));
                 Assert.That(buffer.CurrentIndex, Is.EqualTo(0));
 
-                var restored = serializer.Deserialize(buffer.Snapshots[buffer.Head].rowsSnapshot);
+                var restored = serializer.Deserialize(buffer.Snapshots[buffer.Head].rowDataSnapshot);
                 Assert.That(restored, Has.Count.EqualTo(1));
                 Assert.That(restored[0].id, Is.EqualTo(3));
             }
@@ -149,7 +149,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests
                 },
                 state =>
                 {
-                    restoredRows = state.Rows;
+                    restoredRows = state.RowDataList;
                     restoredRowIds = state.RowIds;
                     restoredSearch = state.SearchString;
                     restoredSort = (state.SortedColumnIndex, state.SortAscending);

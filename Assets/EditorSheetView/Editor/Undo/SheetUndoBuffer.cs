@@ -13,7 +13,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         /// <summary>
         /// 行データのJSONスナップショットです。
         /// </summary>
-        public string rowsSnapshot;
+        public string rowDataSnapshot;
         /// <summary>
         /// 行ID配列です。
         /// </summary>

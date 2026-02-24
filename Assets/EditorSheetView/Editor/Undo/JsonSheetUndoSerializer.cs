@@ -12,20 +12,20 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
         [Serializable]
         private sealed class RowListWrapper
         {
-            public List<TRowData> rows;
+            public List<TRowData> rowDataList;
         }
 
         /// <summary>
         /// 行データをJSON文字列に変換します。
         /// </summary>
-        /// <param name="rows">行データ一覧です。</param>
+        /// <param name="rowDataList">行データ一覧です。</param>
         /// <returns>JSON文字列を返却します。</returns>
-        public string Serialize(IReadOnlyList<TRowData> rows)
+        public string Serialize(IReadOnlyList<TRowData> rowDataList)
         {
             // NOTE: JsonUtilityが配列/リスト単体を直接扱えないためラッパー化します。
             var wrapper = new RowListWrapper
             {
-                rows = rows != null ? new List<TRowData>(rows) : new List<TRowData>()
+                rowDataList = rowDataList != null ? new List<TRowData>(rowDataList) : new List<TRowData>()
             };
             return JsonUtility.ToJson(wrapper);
         }
@@ -43,7 +43,7 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.UndoSystem
             }
 
             var wrapper = JsonUtility.FromJson<RowListWrapper>(snapshot);
-            return wrapper?.rows ?? new List<TRowData>();
+            return wrapper?.rowDataList ?? new List<TRowData>();
         }
     }
 }

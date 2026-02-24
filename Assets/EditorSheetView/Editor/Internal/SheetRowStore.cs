@@ -31,35 +31,35 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             return result;
         }
 
-        public TRowData GetRow(int index)
+        public TRowData GetRowData(int index)
         {
             return _rows[index].Data;
         }
 
-        public void AddRow(TRowData row)
+        public void AddRowData(TRowData rowData)
         {
-            _rows.Add(new RowEntry(row, GenerateRowId()));
+            _rows.Add(new RowEntry(rowData, GenerateRowId()));
         }
 
-        public void AddRangeRows(IEnumerable<TRowData> rows)
+        public void AddRangeRowData(IEnumerable<TRowData> rowDataCollection)
         {
-            if (rows == null)
+            if (rowDataCollection == null)
             {
                 return;
             }
 
-            foreach (var row in rows)
+            foreach (var rowData in rowDataCollection)
             {
-                _rows.Add(new RowEntry(row, GenerateRowId()));
+                _rows.Add(new RowEntry(rowData, GenerateRowId()));
             }
         }
 
-        public bool RemoveRow(TRowData row)
+        public bool RemoveRowData(TRowData rowData)
         {
             var comparer = EqualityComparer<TRowData>.Default;
             for (var i = 0; i < _rows.Count; i++)
             {
-                if (comparer.Equals(_rows[i].Data, row))
+                if (comparer.Equals(_rows[i].Data, rowData))
                 {
                     _rows.RemoveAt(i);
                     return true;
@@ -92,35 +92,35 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             _rows.Clear();
         }
 
-        public void SetRows(List<TRowData> rows)
+        public void SetRowDataList(List<TRowData> rowDataList)
         {
             _rows.Clear();
-            if (rows == null)
+            if (rowDataList == null)
             {
                 return;
             }
 
-            foreach (var row in rows)
+            foreach (var rowData in rowDataList)
             {
-                _rows.Add(new RowEntry(row, GenerateRowId()));
+                _rows.Add(new RowEntry(rowData, GenerateRowId()));
             }
         }
 
-        public void SetRows(List<TRowData> rows, List<int> rowIds)
+        public void SetRowDataList(List<TRowData> rowDataList, List<int> rowIds)
         {
             _rows.Clear();
-            if (rows == null)
+            if (rowDataList == null)
             {
                 return;
             }
 
-            if (rowIds != null && rowIds.Count == rows.Count)
+            if (rowIds != null && rowIds.Count == rowDataList.Count)
             {
                 var maxId = _nextRowId;
-                for (var i = 0; i < rows.Count; i++)
+                for (var i = 0; i < rowDataList.Count; i++)
                 {
                     var id = rowIds[i];
-                    _rows.Add(new RowEntry(rows[i], id));
+                    _rows.Add(new RowEntry(rowDataList[i], id));
                     if (id > maxId)
                     {
                         maxId = id;
@@ -137,9 +137,9 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
             }
 
             // NOTE: 行IDが不整合な場合は再生成して整合性を保ちます。
-            foreach (var row in rows)
+            foreach (var rowData in rowDataList)
             {
-                _rows.Add(new RowEntry(row, GenerateRowId()));
+                _rows.Add(new RowEntry(rowData, GenerateRowId()));
             }
         }
 
@@ -239,3 +239,4 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Internal
         }
     }
 }
+

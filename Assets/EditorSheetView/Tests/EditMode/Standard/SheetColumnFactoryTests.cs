@@ -216,14 +216,14 @@ namespace Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Standard
                 new FakeCellEditorFactory(_ => new FakeCellEditor(changed: true, next: 99)),
                 removeHandler);
             factory.SetUndoHandler(undoHandler);
-            var row = new OrderedRowData { First = 1 };
+            var rowData = new OrderedRowData { First = 1 };
 
             // Act: 実行します。
             var columns = factory.CreateTreeViewColumns<OrderedRowData>();
-            columns[0].DrawCell(new Rect(), row);
+            columns[0].DrawCell(new Rect(), rowData);
 
             // Assert: 検証します。
-            Assert.That(row.First, Is.EqualTo(99));
+            Assert.That(rowData.First, Is.EqualTo(99));
             Assert.That(undoHandler.RecordCount, Is.EqualTo(1));
             Assert.That(undoHandler.SnapshotCount, Is.EqualTo(1));
         }
