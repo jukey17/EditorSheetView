@@ -51,8 +51,8 @@
 
 ### 拡張導線 (`SheetTreeView`)
 
-- 実装例: `Assets/EditorSheetViewExamples/Scripts/Editor/ExampleAdvancedEditorWindow.cs`
-- メニュー: `Window/EditorSheetViewExamples/Example Advanced Editor Window`
-- 内容: `ISheetColumnFactory` をラップしてヘッダ名を拡張し、`SheetTreeView` を直接構成します
-- 内容: `SessionStateSheetViewStateStorage` を指定してセッション単位の表示状態保存を示します
-- 内容: 行単位の Copy/Paste（コンテキストメニュー、`Ctrl/Cmd+C` / `Ctrl/Cmd+V`）を利用します
+- 実装例: `Assets/EditorSheetViewExamples/Scripts/Editor/ExampleMinimalSheetTreeViewWindow.cs`
+- メニュー: `Window/EditorSheetViewExamples/Example Minimal SheetTreeView Window`
+- 利用データ: `MinimalExampleData`（`int Id` / `string Value` / `bool Check`）
+- 内容: `SheetColumnFactory` と `SheetViewState` を明示的に組み立てて `SheetTreeView` を初期化します
+- 内容: 行追加・削除・クリアだけを残し、最低限の利用導線を確認できます

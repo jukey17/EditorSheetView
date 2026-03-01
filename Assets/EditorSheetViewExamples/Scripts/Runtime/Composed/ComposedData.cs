@@ -7,7 +7,7 @@ namespace EditorSheetViewExamples.Runtime
     /// <summary>
     /// サンプル用の列挙値です。
     /// </summary>
-    public enum ExampleEnum
+    public enum ComposedDataEnum
     {
         /// <summary>
         /// 先頭の値です。
@@ -27,7 +27,7 @@ namespace EditorSheetViewExamples.Runtime
     /// サンプル用のフラグ列挙値です。
     /// </summary>
     [Flags]
-    public enum ExampleEnumFlags
+    public enum ComposedDataEnumFlags
     {
         /// <summary>
         /// 何も選択していない値です。
@@ -51,15 +51,15 @@ namespace EditorSheetViewExamples.Runtime
     /// サンプル用の行データを表すクラスです。
     /// </summary>
     [Serializable]
-    public sealed class ExampleData
+    public sealed class ComposedData
     {
         [SerializeField, SheetColumnTarget, SheetColumnOrder(0), SheetColumnWidth(60.0f, false), SheetReadOnly]
         private int id;
         [SerializeField, SheetColumnTarget, SheetColumnOrder(1), SheetColumnWidth(180.0f)]
         private string key;
         [SerializeField, SheetColumnTarget] private bool checkValue;
-        [SerializeField, SheetColumnTarget] private ExampleEnum enumValue;
-        [SerializeField, SheetColumnTarget] private ExampleEnumFlags enumFlagsValue;
+        [SerializeField, SheetColumnTarget] private ComposedDataEnum enumValue;
+        [SerializeField, SheetColumnTarget] private ComposedDataEnumFlags enumFlagsValue;
         [SerializeField, SheetColumnTarget] private int intValue;
         [SerializeField, SheetColumnTarget, SheetIntSliderParams(0, 10)] private int intSliderValue;
         [SerializeField, SheetColumnTarget] private long longValue;
@@ -97,12 +97,12 @@ namespace EditorSheetViewExamples.Runtime
         /// <summary>
         /// 列挙値を取得します。
         /// </summary>
-        public ExampleEnum EnumValue => enumValue;
+        public ComposedDataEnum EnumValue => enumValue;
 
         /// <summary>
         /// フラグ列挙値を取得します。
         /// </summary>
-        public ExampleEnumFlags EnumFlagsValue => enumFlagsValue;
+        public ComposedDataEnumFlags EnumFlagsValue => enumFlagsValue;
 
         /// <summary>
         /// int値を取得します。
@@ -220,12 +220,12 @@ namespace EditorSheetViewExamples.Runtime
         /// <param name="colorValue">Color値です。</param>
         /// <param name="gradientValue">グラデーション値です。</param>
         /// <param name="curveValue">カーブ値です。</param>
-        public ExampleData(
+        public ComposedData(
             int id,
             string key,
             bool checkValue,
-            ExampleEnum enumValue,
-            ExampleEnumFlags enumFlagsValue,
+            ComposedDataEnum enumValue,
+            ComposedDataEnumFlags enumFlagsValue,
             int intValue,
             int intSliderValue,
             long longValue,
@@ -272,23 +272,23 @@ namespace EditorSheetViewExamples.Runtime
     }
 
     /// <summary>
-    /// <see cref="ExampleData"/> の一覧を扱うラッパーです。
+    /// <see cref="ComposedData"/> の一覧を扱うラッパーです。
     /// </summary>
     [Serializable]
-    public sealed class ExampleDataList
+    public sealed class ComposedDataList
     {
-        [SerializeField] private ExampleData[] rows;
+        [SerializeField] private ComposedData[] rows;
 
         /// <summary>
         /// 行データ配列を取得します。
         /// </summary>
-        public ExampleData[] Rows => rows;
+        public ComposedData[] Rows => rows;
 
         /// <summary>
         /// 行データ配列を指定して初期化します。
         /// </summary>
         /// <param name="rows">行データ配列です。</param>
-        public ExampleDataList(ExampleData[] rows)
+        public ComposedDataList(ComposedData[] rows)
         {
             this.rows = rows;
         }
@@ -297,10 +297,10 @@ namespace EditorSheetViewExamples.Runtime
         /// JSON文字列から復元します。
         /// </summary>
         /// <param name="json">JSON文字列です。</param>
-        /// <returns>復元した<see cref="ExampleDataList"/>を返却します。</returns>
-        public static ExampleDataList FromJson(string json)
+        /// <returns>復元した<see cref="ComposedDataList"/>を返却します。</returns>
+        public static ComposedDataList FromJson(string json)
         {
-            return JsonUtility.FromJson<ExampleDataList>(json);
+            return JsonUtility.FromJson<ComposedDataList>(json);
         }
 
         /// <summary>

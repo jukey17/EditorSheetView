@@ -8,26 +8,26 @@ using UnityEngine;
 namespace EditorSheetViewExamples.Editor
 {
     /// <summary>
-    /// <see cref="ExampleData"/> を編集するサンプル用ウィンドウです。
+    /// <see cref="ComposedData"/> を編集するサンプル用ウィンドウです。
     /// </summary>
-    public sealed class ExampleEditorWindow : EditorWindow, ISheetRowDataFactory<ExampleData>
+    public sealed class ComposedSheetViewWindow : EditorWindow, ISheetRowDataFactory<ComposedData>
     {
-        private const string PathPrefsKey = nameof(ExampleEditorWindow) + nameof(PathPrefsKey);
+        private const string PathPrefsKey = nameof(ComposedSheetViewWindow) + nameof(PathPrefsKey);
 
         private string _path;
-        private ComposedSheetView<ExampleData> _sheetView;
+        private ComposedSheetView<ComposedData> _sheetView;
 
-        [MenuItem("Window/EditorSheetViewExamples/Example Editor Window")]
+        [MenuItem("Window/EditorSheetViewExamples/Composed SheetView Window")]
         private static void Open()
         {
-            GetWindow<ExampleEditorWindow>("Example Editor Window");
+            GetWindow<ComposedSheetViewWindow>("Composed SheetView Window");
         }
 
         /// <summary>
         /// 既定の行データを生成します。
         /// </summary>
         /// <returns>生成した行データを返却します。</returns>
-        public ExampleData CreateDefault()
+        public ComposedData CreateDefault()
         {
             var curve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(1, 1))
             {
@@ -46,12 +46,12 @@ namespace EditorSheetViewExamples.Editor
                     new GradientAlphaKey(1.0f, 0.0f),
                     new GradientAlphaKey(1.0f, 1.0f)
                 });
-            return new ExampleData(
+            return new ComposedData(
                 _sheetView.RowCount,
                 "",
                 false,
                 default,
-                ExampleEnumFlags.None,
+                ComposedDataEnumFlags.None,
                 0,
                 5,
                 0L,
@@ -72,7 +72,7 @@ namespace EditorSheetViewExamples.Editor
                 curve);
         }
 
-        private string SearchTextProvider(ExampleData rowData)
+        private string SearchTextProvider(ComposedData rowData)
         {
             return $"{rowData.ID} {rowData.Key ?? string.Empty} {rowData.EnumValue} {rowData.EnumFlagsValue} " +
                    $"{rowData.IntValue} {rowData.FloatValue} {rowData.DoubleValue}";
@@ -82,7 +82,7 @@ namespace EditorSheetViewExamples.Editor
         {
             EditorPrefs.SetString(PathPrefsKey, _path);
 
-            var dataList = new ExampleDataList(_sheetView.ToArray());
+            var dataList = new ComposedDataList(_sheetView.ToArray());
             var json = dataList.ToJson();
             File.WriteAllText(_path, json);
             AssetDatabase.Refresh();
@@ -92,10 +92,10 @@ namespace EditorSheetViewExamples.Editor
         {
             _path = EditorPrefs.GetString(
                 PathPrefsKey,
-                "Assets/StreamingAssets/EditorSheetViewExamples/ExampleDataList.json");
+                "Assets/StreamingAssets/EditorSheetViewExamples/Composed/ComposedDataList.json");
 
             var json = File.ReadAllText(_path);
-            var dataList = ExampleDataList.FromJson(json);
+            var dataList = ComposedDataList.FromJson(json);
             _sheetView.ClearRows(false);
             _sheetView.AddRangeRowData(dataList.Rows);
             AssetDatabase.Refresh();
@@ -103,10 +103,10 @@ namespace EditorSheetViewExamples.Editor
 
         private void OnEnable()
         {
-            _sheetView ??= new ComposedSheetView<ExampleData>(
+            _sheetView ??= new ComposedSheetView<ComposedData>(
                 this,
-                new ExampleDataRowDataCloner(),
-                new ExampleDataUndoSerializer(),
+                new ComposedDataRowDataCloner(),
+                new ComposedDataUndoSerializer(),
                 logger: Debug.unityLogger);
             _sheetView.Enable();
             _sheetView.SetSearchTextProvider(SearchTextProvider);

@@ -5,16 +5,16 @@ using UnityEngine;
 namespace EditorSheetViewExamples.Editor
 {
     /// <summary>
-    /// <see cref="ExampleData"/> を行複製する実装例です。
+    /// <see cref="ComposedData"/> を行複製する実装です。
     /// </summary>
-    public sealed class ExampleDataRowDataCloner : ISheetRowDataCloner<ExampleData>
+    public sealed class ComposedDataRowDataCloner : ISheetRowDataCloner<ComposedData>
     {
         /// <summary>
         /// 行データを複製します。
         /// </summary>
         /// <param name="source">複製元の行データです。</param>
         /// <returns>複製した行データを返却します。</returns>
-        public ExampleData Clone(ExampleData source)
+        public ComposedData Clone(ComposedData source)
         {
             if (source == null)
             {
@@ -25,7 +25,7 @@ namespace EditorSheetViewExamples.Editor
             var gradient = CloneGradient(source.GradientValue);
             var curve = CloneCurve(source.CurveValue);
 
-            return new ExampleData(
+            return new ComposedData(
                 source.ID,
                 source.Key,
                 source.CheckValue,
