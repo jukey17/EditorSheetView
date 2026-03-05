@@ -1,0 +1,6 @@
+# Project-scoped Codex rules.
+# Keep durable repository policies in AGENTS.md.
+# Keep Issue workflow, verification/reporting requirements, and PR/merge process in PLANS.md.
+# Keep reusable task-specific execution guidance in .agents/skills/.
+# Use this file only for Codex-specific additions that should live outside AGENTS.md and PLANS.md.
+# Do not add task plans, review reports, personal preferences, machine-specific paths, or secrets under .codex/.

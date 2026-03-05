@@ -1,0 +1,4 @@
+interface:
+  display_name: "EditorSheetView Verification"
+  short_description: "Unity EditMode verification workflow"
+  default_prompt: "Use $editorsheetview-verification to run or report the standard verification flow for EditorSheetView changes."

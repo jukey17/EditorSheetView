@@ -1,0 +1,4 @@
+interface:
+  display_name: "EditorSheetView Release Operations"
+  short_description: "Branch policy and release execution workflow"
+  default_prompt: "Use $editorsheetview-release-operations to prepare and execute EditorSheetView release operations, including [RELEASE] PR checks, tag creation flow, and GitHub Release verification."
