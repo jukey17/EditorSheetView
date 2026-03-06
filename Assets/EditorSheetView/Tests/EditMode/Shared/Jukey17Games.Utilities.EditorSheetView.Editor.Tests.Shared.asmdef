@@ -1,0 +1,20 @@
+{
+    "name": "Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Shared",
+    "rootNamespace": "Jukey17Games.Utilities.EditorSheetView.Editor.Tests.Shared",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

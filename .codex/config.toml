@@ -1,0 +1,6 @@
+# Project-scoped Codex configuration.
+# Use the standard instruction filenames in this repository.
+project_doc_fallback_filenames = []
+
+# Keep enough room for repository instructions and nearby overrides.
+project_doc_max_bytes = 65536

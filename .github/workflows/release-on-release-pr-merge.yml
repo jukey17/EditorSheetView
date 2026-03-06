@@ -1,0 +1,104 @@
+name: Release On Release PR Merge
+
+on:
+  pull_request:
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: >
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      startsWith(github.event.pull_request.title, '[RELEASE] ')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout merged commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - name: Validate versions
+        id: validate
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          title="$PR_TITLE"
+          if [[ ! "$title" =~ ^\[RELEASE\][[:space:]]+v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$ ]]; then
+            echo "PR title format is invalid: $title"
+            exit 1
+          fi
+
+          pr_version="${BASH_REMATCH[1]}"
+          package_version="$(node -p "require('./Assets/EditorSheetView/package.json').version")"
+
+          if [[ "$package_version" != "$pr_version" ]]; then
+            echo "Version mismatch: PR title=$pr_version package.json=$package_version"
+            exit 1
+          fi
+
+          tag="v$package_version"
+          is_prerelease=false
+          if [[ "$package_version" == *"-"* ]]; then
+            is_prerelease=true
+          fi
+
+          echo "version=$package_version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag duplication
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag='${{ steps.validate.outputs.tag }}'
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag already exists: $tag"
+            exit 1
+          fi
+
+      - name: Create and push tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag='${{ steps.validate.outputs.tag }}'
+          target='${{ github.event.pull_request.merge_commit_sha }}'
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$target" -m "Release $tag"
+          git push origin "refs/tags/$tag"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag='${{ steps.validate.outputs.tag }}'
+          target='${{ github.event.pull_request.merge_commit_sha }}'
+          prerelease='${{ steps.validate.outputs.is_prerelease }}'
+
+          args=(
+            "$tag"
+            --title "$tag"
+            --target "$target"
+            --generate-notes
+          )
+
+          if [[ "$prerelease" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+
+          gh release create "${args[@]}"

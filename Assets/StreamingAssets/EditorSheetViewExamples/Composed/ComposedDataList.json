@@ -1,0 +1,1814 @@
+{
+    "rows": [
+        {
+            "id": 9,
+            "key": "juliet",
+            "checkValue": false,
+            "enumValue": 0,
+            "enumFlagsValue": 4,
+            "intValue": 100,
+            "intSliderValue": 10,
+            "longValue": 100000000000,
+            "floatValue": 8.75,
+            "floatSliderValue": 1.0,
+            "doubleValue": 10.0,
+            "vector2Value": {
+                "x": 10.0,
+                "y": 11.0
+            },
+            "vector3Value": {
+                "x": 10.0,
+                "y": 11.0,
+                "z": 12.0
+            },
+            "vector4Value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 10,
+                "y": 11
+            },
+            "vector3IntValue": {
+                "x": 10,
+                "y": 11,
+                "z": 12
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 9,
+                "y": 9,
+                "width": 4,
+                "height": 1
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 9.0,
+                    "y": 10.0,
+                    "z": 11.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 9,
+                    "y": 10,
+                    "z": 11
+                },
+                "m_Size": {
+                    "x": 3,
+                    "y": 3,
+                    "z": 3
+                }
+            },
+            "colorValue": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 8,
+            "key": "india",
+            "checkValue": true,
+            "enumValue": 2,
+            "enumFlagsValue": 1,
+            "intValue": 90,
+            "intSliderValue": 9,
+            "longValue": 90000000000,
+            "floatValue": 7.5,
+            "floatSliderValue": 0.8999999761581421,
+            "doubleValue": 9.5,
+            "vector2Value": {
+                "x": 9.0,
+                "y": 10.0
+            },
+            "vector3Value": {
+                "x": 9.0,
+                "y": 10.0,
+                "z": 11.0
+            },
+            "vector4Value": {
+                "x": 0.20000000298023225,
+                "y": 0.20000000298023225,
+                "z": 0.20000000298023225,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 9,
+                "y": 10
+            },
+            "vector3IntValue": {
+                "x": 9,
+                "y": 10,
+                "z": 11
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 8,
+                "y": 8,
+                "width": 7,
+                "height": 2
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 8.0,
+                    "y": 9.0,
+                    "z": 10.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 8,
+                    "y": 9,
+                    "z": 10
+                },
+                "m_Size": {
+                    "x": 2,
+                    "y": 2,
+                    "z": 5
+                }
+            },
+            "colorValue": {
+                "r": 0.5,
+                "g": 0.5,
+                "b": 0.5,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.5,
+                    "g": 0.5,
+                    "b": 0.5,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 2.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 0.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 7,
+            "key": "hotel",
+            "checkValue": false,
+            "enumValue": 1,
+            "enumFlagsValue": 0,
+            "intValue": 80,
+            "intSliderValue": 7,
+            "longValue": 80000000000,
+            "floatValue": 6.0,
+            "floatSliderValue": 0.800000011920929,
+            "doubleValue": 8.25,
+            "vector2Value": {
+                "x": 8.0,
+                "y": 9.0
+            },
+            "vector3Value": {
+                "x": 8.0,
+                "y": 9.0,
+                "z": 10.0
+            },
+            "vector4Value": {
+                "x": 0.0,
+                "y": 0.5,
+                "z": 0.5,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 8,
+                "y": 9
+            },
+            "vector3IntValue": {
+                "x": 8,
+                "y": 9,
+                "z": 10
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 7,
+                "y": 7,
+                "width": 1,
+                "height": 7
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 7.0,
+                    "y": 8.0,
+                    "z": 9.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 7,
+                    "y": 8,
+                    "z": 9
+                },
+                "m_Size": {
+                    "x": 1,
+                    "y": 5,
+                    "z": 3
+                }
+            },
+            "colorValue": {
+                "r": 0.5,
+                "g": 0.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.5,
+                    "g": 0.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 0.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 3.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 6,
+            "key": "golf",
+            "checkValue": true,
+            "enumValue": 0,
+            "enumFlagsValue": 2,
+            "intValue": 70,
+            "intSliderValue": 5,
+            "longValue": 70000000000,
+            "floatValue": 5.25,
+            "floatSliderValue": 0.699999988079071,
+            "doubleValue": 7.75,
+            "vector2Value": {
+                "x": 7.0,
+                "y": 8.0
+            },
+            "vector3Value": {
+                "x": 7.0,
+                "y": 8.0,
+                "z": 9.0
+            },
+            "vector4Value": {
+                "x": 0.5,
+                "y": 0.5,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 7,
+                "y": 8
+            },
+            "vector3IntValue": {
+                "x": 7,
+                "y": 8,
+                "z": 9
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 6,
+                "y": 6,
+                "width": 5,
+                "height": 4
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 6.0,
+                    "y": 7.0,
+                    "z": 8.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 6,
+                    "y": 7,
+                    "z": 8
+                },
+                "m_Size": {
+                    "x": 5,
+                    "y": 2,
+                    "z": 1
+                }
+            },
+            "colorValue": {
+                "r": 1.0,
+                "g": 0.5,
+                "b": 0.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 1.0,
+                    "g": 0.5,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 2.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 5,
+            "key": "foxtrot",
+            "checkValue": false,
+            "enumValue": 2,
+            "enumFlagsValue": 7,
+            "intValue": 60,
+            "intSliderValue": 3,
+            "longValue": 60000000000,
+            "floatValue": 4.75,
+            "floatSliderValue": 0.6000000238418579,
+            "doubleValue": 6.5,
+            "vector2Value": {
+                "x": 6.0,
+                "y": 7.0
+            },
+            "vector3Value": {
+                "x": 6.0,
+                "y": 7.0,
+                "z": 8.0
+            },
+            "vector4Value": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 1.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 6,
+                "y": 7
+            },
+            "vector3IntValue": {
+                "x": 6,
+                "y": 7,
+                "z": 8
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 5,
+                "y": 5,
+                "width": 3,
+                "height": 5
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 5.0,
+                    "y": 6.0,
+                    "z": 7.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 5,
+                    "y": 6,
+                    "z": 7
+                },
+                "m_Size": {
+                    "x": 3,
+                    "y": 1,
+                    "z": 4
+                }
+            },
+            "colorValue": {
+                "r": 0.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 2.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 4,
+            "key": "echo",
+            "checkValue": true,
+            "enumValue": 1,
+            "enumFlagsValue": 6,
+            "intValue": 50,
+            "intSliderValue": 1,
+            "longValue": 50000000000,
+            "floatValue": 3.5,
+            "floatSliderValue": 0.5,
+            "doubleValue": 5.25,
+            "vector2Value": {
+                "x": 5.0,
+                "y": 6.0
+            },
+            "vector3Value": {
+                "x": 5.0,
+                "y": 6.0,
+                "z": 7.0
+            },
+            "vector4Value": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 1.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 5,
+                "y": 6
+            },
+            "vector3IntValue": {
+                "x": 5,
+                "y": 6,
+                "z": 7
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 4,
+                "y": 4,
+                "width": 2,
+                "height": 6
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 4.0,
+                    "y": 5.0,
+                    "z": 6.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 4,
+                    "y": 5,
+                    "z": 6
+                },
+                "m_Size": {
+                    "x": 2,
+                    "y": 4,
+                    "z": 1
+                }
+            },
+            "colorValue": {
+                "r": 1.0,
+                "g": 0.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 1.0,
+                    "g": 0.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 0.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 1.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 3,
+            "key": "delta",
+            "checkValue": false,
+            "enumValue": 0,
+            "enumFlagsValue": 5,
+            "intValue": 40,
+            "intSliderValue": 8,
+            "longValue": 40000000000,
+            "floatValue": 2.25,
+            "floatSliderValue": 0.4000000059604645,
+            "doubleValue": 4.0,
+            "vector2Value": {
+                "x": 4.0,
+                "y": 5.0
+            },
+            "vector3Value": {
+                "x": 4.0,
+                "y": 5.0,
+                "z": 6.0
+            },
+            "vector4Value": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 4,
+                "y": 5
+            },
+            "vector3IntValue": {
+                "x": 4,
+                "y": 5,
+                "z": 6
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 3,
+                "y": 3,
+                "width": 6,
+                "height": 1
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 3.0,
+                    "y": 4.0,
+                    "z": 5.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 3,
+                    "y": 4,
+                    "z": 5
+                },
+                "m_Size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 2
+                }
+            },
+            "colorValue": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 0.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 1.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 0.5,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 2,
+            "key": "charlie",
+            "checkValue": true,
+            "enumValue": 2,
+            "enumFlagsValue": 4,
+            "intValue": 30,
+            "intSliderValue": 6,
+            "longValue": 30000000000,
+            "floatValue": 1.25,
+            "floatSliderValue": 0.30000001192092898,
+            "doubleValue": 3.75,
+            "vector2Value": {
+                "x": 3.0,
+                "y": 4.0
+            },
+            "vector3Value": {
+                "x": 3.0,
+                "y": 4.0,
+                "z": 5.0
+            },
+            "vector4Value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 1.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 3,
+                "y": 4
+            },
+            "vector3IntValue": {
+                "x": 3,
+                "y": 4,
+                "z": 5
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 2,
+                "y": 2,
+                "width": 5,
+                "height": 2
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 2.0,
+                    "y": 3.0,
+                    "z": 4.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 2,
+                    "y": 3,
+                    "z": 4
+                },
+                "m_Size": {
+                    "x": 1,
+                    "y": 3,
+                    "z": 2
+                }
+            },
+            "colorValue": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 0.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 2.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 1,
+            "key": "bravo",
+            "checkValue": false,
+            "enumValue": 1,
+            "enumFlagsValue": 3,
+            "intValue": 20,
+            "intSliderValue": 4,
+            "longValue": 20000000000,
+            "floatValue": 0.75,
+            "floatSliderValue": 0.20000000298023225,
+            "doubleValue": 2.5,
+            "vector2Value": {
+                "x": 2.0,
+                "y": 3.0
+            },
+            "vector3Value": {
+                "x": 2.0,
+                "y": 3.0,
+                "z": 4.0
+            },
+            "vector4Value": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 2,
+                "y": 3
+            },
+            "vector3IntValue": {
+                "x": 2,
+                "y": 3,
+                "z": 4
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 1,
+                "y": 1,
+                "width": 4,
+                "height": 3
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 1.0,
+                    "y": 2.0,
+                    "z": 3.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 1,
+                    "y": 2,
+                    "z": 3
+                },
+                "m_Size": {
+                    "x": 2,
+                    "y": 2,
+                    "z": 2
+                }
+            },
+            "colorValue": {
+                "r": 0.0,
+                "g": 1.0,
+                "b": 0.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 0.0,
+                    "g": 1.0,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 0.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        },
+        {
+            "id": 0,
+            "key": "alpha",
+            "checkValue": true,
+            "enumValue": 0,
+            "enumFlagsValue": 1,
+            "intValue": 10,
+            "intSliderValue": 2,
+            "longValue": 10000000000,
+            "floatValue": 0.25,
+            "floatSliderValue": 0.10000000149011612,
+            "doubleValue": 1.5,
+            "vector2Value": {
+                "x": 1.0,
+                "y": 2.0
+            },
+            "vector3Value": {
+                "x": 1.0,
+                "y": 2.0,
+                "z": 3.0
+            },
+            "vector4Value": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "vector2IntValue": {
+                "x": 1,
+                "y": 2
+            },
+            "vector3IntValue": {
+                "x": 1,
+                "y": 2,
+                "z": 3
+            },
+            "rectValue": {
+                "serializedVersion": "2",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 0.0,
+                "height": 0.0
+            },
+            "rectIntValue": {
+                "x": 0,
+                "y": 0,
+                "width": 3,
+                "height": 4
+            },
+            "boundsValue": {
+                "m_Center": {
+                    "x": 0.0,
+                    "y": 1.0,
+                    "z": 2.0
+                },
+                "m_Extent": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "boundsIntValue": {
+                "m_Position": {
+                    "x": 0,
+                    "y": 1,
+                    "z": 2
+                },
+                "m_Size": {
+                    "x": 3,
+                    "y": 4,
+                    "z": 5
+                }
+            },
+            "colorValue": {
+                "r": 1.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 1.0
+            },
+            "gradientValue": {
+                "serializedVersion": "2",
+                "key0": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "key1": {
+                    "r": 1.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 1.0
+                },
+                "key2": {
+                    "r": 1.0,
+                    "g": 1.0,
+                    "b": 1.0,
+                    "a": 0.0
+                },
+                "key3": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key4": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key5": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key6": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "key7": {
+                    "r": 0.0,
+                    "g": 0.0,
+                    "b": 0.0,
+                    "a": 0.0
+                },
+                "ctime0": 0,
+                "ctime1": 65535,
+                "ctime2": 65535,
+                "ctime3": 0,
+                "ctime4": 0,
+                "ctime5": 0,
+                "ctime6": 0,
+                "ctime7": 0,
+                "atime0": 0,
+                "atime1": 65535,
+                "atime2": 0,
+                "atime3": 0,
+                "atime4": 0,
+                "atime5": 0,
+                "atime6": 0,
+                "atime7": 0,
+                "m_Mode": 0,
+                "m_ColorSpace": 0,
+                "m_NumColorKeys": 2,
+                "m_NumAlphaKeys": 2
+            },
+            "curveValue": {
+                "serializedVersion": "2",
+                "m_Curve": [
+                    {
+                        "serializedVersion": "3",
+                        "time": 0.0,
+                        "value": 0.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    },
+                    {
+                        "serializedVersion": "3",
+                        "time": 1.0,
+                        "value": 1.0,
+                        "inSlope": 0.0,
+                        "outSlope": 0.0,
+                        "tangentMode": 0,
+                        "weightedMode": 0,
+                        "inWeight": 0.0,
+                        "outWeight": 0.0
+                    }
+                ],
+                "m_PreInfinity": 2,
+                "m_PostInfinity": 2,
+                "m_RotationOrder": 4
+            }
+        }
+    ]
+}

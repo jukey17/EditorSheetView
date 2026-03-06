@@ -1,0 +1,4 @@
+interface:
+  display_name: "EditorSheetView Development"
+  short_description: "Unity package workflow for EditorSheetView"
+  default_prompt: "Use $editorsheetview-development to implement or refactor EditorSheetView with a concrete plan, matching tests, and examples when needed."

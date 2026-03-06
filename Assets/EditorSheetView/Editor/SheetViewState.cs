@@ -1,73 +1,108 @@
-﻿using UnityEditor;
+using System;
+using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
 namespace Jukey17Games.Utilities.EditorSheetView.Editor
 {
-    public sealed class SheetViewState<TRowData>
+    /// <summary>
+    /// シート表示状態を保存・復元するための状態管理クラスです。
+    /// </summary>
+    public sealed class SheetViewState<TRowData> : ISheetTreeViewState
     {
+        /// <summary>
+        /// ツリービュー状態を取得します。
+        /// </summary>
         public TreeViewState<int> TreeViewState { get; private set; }
+
+        /// <summary>
+        /// マルチカラムヘッダー状態を取得します。
+        /// </summary>
         public MultiColumnHeaderState ColumnHeaderState { get; private set; }
 
-        private readonly ISheetViewColumnFactory _columnFactory;
+        private readonly ISheetColumnFactory _columnFactory;
+        private readonly ISheetViewStateStorage _storage;
+        private readonly string _uniqueKey;
 
-        public SheetViewState(ISheetViewColumnFactory columnFactory)
+        /// <summary>
+        /// 表示状態管理を初期化します。
+        /// </summary>
+        /// <param name="columnFactory">列生成ファクトリです。</param>
+        /// <param name="storage">保存先です。未指定の場合は <see cref="EditorPrefsSheetViewStateStorage"/> を利用します。</param>
+        /// <param name="uniqueKey">保存キーの接頭辞です。</param>
+        public SheetViewState(
+            ISheetColumnFactory columnFactory,
+            ISheetViewStateStorage storage = null,
+            string uniqueKey = null)
         {
-            _columnFactory = columnFactory;
+            _columnFactory = columnFactory ?? throw new ArgumentNullException(nameof(columnFactory));
+            _storage = storage ?? new EditorPrefsSheetViewStateStorage();
+            _uniqueKey = uniqueKey ?? GetType().FullName;
+
             Load();
         }
 
+        /// <summary>
+        /// 現在の表示状態を保存します。
+        /// </summary>
         public void Save()
         {
             {
-                var key = GeneratePrefsKey(nameof(TreeViewState));
+                var key = GenerateStateKey(nameof(TreeViewState));
                 var json = JsonUtility.ToJson(TreeViewState);
-                EditorPrefs.SetString(key, json);
+                _storage.SetString(key, json);
             }
             {
-                var key = GeneratePrefsKey(nameof(ColumnHeaderState));
+                var key = GenerateStateKey(nameof(ColumnHeaderState));
                 var json = JsonUtility.ToJson(ColumnHeaderState);
-                EditorPrefs.SetString(key, json);
+                _storage.SetString(key, json);
             }
         }
 
+        /// <summary>
+        /// 保存済みの表示状態を読み込みます。
+        /// </summary>
         public void Load()
         {
             {
-                var key = GeneratePrefsKey(nameof(TreeViewState));
-                if (EditorPrefs.HasKey(key))
+                var key = GenerateStateKey(nameof(TreeViewState));
+                TreeViewState ??= new TreeViewState<int>();
+                if (_storage.TryGetString(key, out var json))
                 {
-                    var json = EditorPrefs.GetString(key);
-                    TreeViewState = JsonUtility.FromJson<TreeViewState<int>>(json);
+                    // NOTE: 参照を維持するため既存インスタンスへ上書きします。
+                    EditorJsonUtility.FromJsonOverwrite(json, TreeViewState);
                 }
                 else
                 {
-                    TreeViewState = new TreeViewState<int>();
+                    var defaultJson = JsonUtility.ToJson(new TreeViewState<int>());
+                    EditorJsonUtility.FromJsonOverwrite(defaultJson, TreeViewState);
                 }
             }
             {
                 var columns = _columnFactory.CreateMultiColumnHeaderStateColumns<TRowData>();
                 var current = new MultiColumnHeaderState(columns);
-                var key = GeneratePrefsKey(nameof(ColumnHeaderState));
-                if (EditorPrefs.HasKey(key))
+                ColumnHeaderState ??= new MultiColumnHeaderState(columns);
+                if (MultiColumnHeaderState.CanOverwriteSerializedFields(current, ColumnHeaderState))
                 {
-                    var json = EditorPrefs.GetString(key);
-                    var saved = JsonUtility.FromJson<MultiColumnHeaderState>(json);
-
-                    if (MultiColumnHeaderState.CanOverwriteSerializedFields(saved, current))
-                    {
-                        MultiColumnHeaderState.OverwriteSerializedFields(saved, current);
-                    }
+                    MultiColumnHeaderState.OverwriteSerializedFields(current, ColumnHeaderState);
                 }
 
-                ColumnHeaderState = current;
+                var key = GenerateStateKey(nameof(ColumnHeaderState));
+                if (_storage.TryGetString(key, out var json))
+                {
+                    var saved = JsonUtility.FromJson<MultiColumnHeaderState>(json);
+
+                    if (saved != null && MultiColumnHeaderState.CanOverwriteSerializedFields(saved, ColumnHeaderState))
+                    {
+                        MultiColumnHeaderState.OverwriteSerializedFields(saved, ColumnHeaderState);
+                    }
+                }
             }
         }
 
-        private string GeneratePrefsKey(string key)
+        private string GenerateStateKey(string key)
         {
-            var typeFullName = GetType().FullName;
-            return $"{typeFullName}.{key}";
+            return $"{_uniqueKey}.{key}";
         }
     }
 }

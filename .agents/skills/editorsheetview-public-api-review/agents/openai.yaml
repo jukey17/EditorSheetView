@@ -1,0 +1,4 @@
+interface:
+  display_name: "EditorSheetView Public API Review"
+  short_description: "Sync public API, README, examples, and package metadata"
+  default_prompt: "Use $editorsheetview-public-api-review to audit whether EditorSheetView public changes require README, example, or package metadata updates."
